@@ -8,10 +8,12 @@
     audio: "Audio Only"
   });
   const SPEED_LABELS = Object.freeze({
+    "0.5": "0.5x",
+    "0.75": "0.75x",
     "1": "1x",
-    "1.25": "1.25x",
     "1.5": "1.5x",
-    "2": "2x"
+    "2": "2x",
+    "3": "3x"
   });
   const THEME_LABELS = Object.freeze({ light: "Light", dark: "Dark" });
   const MODE_LABELS = Object.freeze({ bridge: "Bridge", invidious: "Invidious" });
@@ -33,11 +35,11 @@
     monochrome: "Monochrome"
   });
 
-  class KaiTubeSettingsController {
+  class AynSettingsController {
     constructor(app) {
       this.app = app;
-      this.storage = global.KaiTubeStorage;
-      this.instances = global.KaiTubeInstances;
+      this.storage = global.AynStorage;
+      this.instances = global.AynInstances;
 
       this.pages = {
         root: document.getElementById("settings-page-root"),
@@ -70,6 +72,7 @@
         endpoints: document.getElementById("sval-endpoints"),
         quality: document.getElementById("sval-quality"),
         speed: document.getElementById("sval-speed"),
+        flip: document.getElementById("sval-flip"),
         theme: document.getElementById("sval-theme"),
         accent: document.getElementById("sval-accent"),
         accentSwatch: document.getElementById("sval-accent-swatch")
@@ -185,11 +188,11 @@
 
     renderAll() {
       const settings = this.storage.getSettings();
-      const theme = global.KaiTubeTheme
-        ? global.KaiTubeTheme.getTheme()
+      const theme = global.AynTheme
+        ? global.AynTheme.getTheme()
         : "light";
-      const accent = global.KaiTubeTheme
-        ? global.KaiTubeTheme.getAccent()
+      const accent = global.AynTheme
+        ? global.AynTheme.getAccent()
         : "red";
 
       if (this.valueEls.mode) {
@@ -210,6 +213,9 @@
       if (this.valueEls.speed) {
         this.valueEls.speed.textContent = SPEED_LABELS[settings.speed] || "1x";
       }
+      if (this.valueEls.flip) {
+        this.valueEls.flip.textContent = settings.flipFullscreen ? "On" : "Off";
+      }
       if (this.valueEls.theme) {
         this.valueEls.theme.textContent = THEME_LABELS[theme] || "Light";
       }
@@ -227,7 +233,7 @@
         this.elBridgeInput.value =
           settings.bridgeEndpoint === "custom"
             ? settings.bridge
-            : global.KaiTubeStorage.DEFAULT_BRIDGE_URL;
+            : global.AynStorage.DEFAULT_BRIDGE_URL;
       }
 
       const bridgeMode = settings.mode === "bridge";
@@ -279,13 +285,18 @@
       this.renderAll();
     }
 
+    toggleFlipFullscreen() {
+      this.storage.setFlipFullscreen(!this.storage.getFlipFullscreen());
+      this.renderAll();
+    }
+
     selectTheme(value) {
-      if (global.KaiTubeTheme) global.KaiTubeTheme.setTheme(value);
+      if (global.AynTheme) global.AynTheme.setTheme(value);
       this.renderAll();
     }
 
     selectAccent(value) {
-      if (global.KaiTubeTheme) global.KaiTubeTheme.setAccent(value);
+      if (global.AynTheme) global.AynTheme.setAccent(value);
       this.renderAll();
     }
 
@@ -378,6 +389,7 @@
       if (action === "endpoints") return this.setPage("endpoints", true);
       if (action === "quality") return this.setPage("quality", true);
       if (action === "speed") return this.setPage("speed", true);
+      if (action === "flip") return this.toggleFlipFullscreen();
       if (action === "theme") return this.setPage("theme", true);
       if (action === "accent") return this.setPage("accent", true);
       if (action === "test") return this.testConnection();
@@ -456,5 +468,5 @@
     }
   }
 
-  global.KaiTubeSettingsController = KaiTubeSettingsController;
+  global.AynSettingsController = AynSettingsController;
 })(window);

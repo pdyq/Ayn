@@ -33,7 +33,7 @@
     }
     if (item.lengthSeconds > 0) {
       thumbWrap.appendChild(
-        el("span", "kt-duration", global.KaiTubeApi.formatDuration(item.lengthSeconds))
+        el("span", "kt-duration", global.AynApi.formatDuration(item.lengthSeconds))
       );
     } else if (item.liveNow) {
       thumbWrap.appendChild(el("span", "kt-duration kt-live", "LIVE"));
@@ -49,7 +49,7 @@
     }
     if (item.viewCount > 0) {
       metaParts.push(
-        `${global.KaiTubeApi.formatCount(item.viewCount)} views`
+        `${global.AynApi.formatCount(item.viewCount)} views`
       );
     }
     if (item.publishedText) {
@@ -113,7 +113,7 @@
     if (comment.publishedText) metaParts.push(comment.publishedText);
     if (comment.likeCount > 0) {
       metaParts.push(
-        `${global.KaiTubeApi.formatCount(comment.likeCount)} likes`
+        `${global.AynApi.formatCount(comment.likeCount)} likes`
       );
     }
     if (metaParts.length > 0) {
@@ -138,6 +138,18 @@
     row.setAttribute("role", "button");
     const text = el("div", "kai-list-row-text");
     text.appendChild(el("div", "kai-list-row-primary", label));
+    row.appendChild(text);
+    return row;
+  }
+
+  function buildInfoRow(primaryText, secondaryText) {
+    const row = el("div", "kai-list-row kt-text-row");
+    row.setAttribute("role", "button");
+    const text = el("div", "kai-list-row-text");
+    text.appendChild(el("div", "kai-list-row-primary", primaryText));
+    if (secondaryText) {
+      text.appendChild(el("div", "kai-list-row-secondary", secondaryText));
+    }
     row.appendChild(text);
     return row;
   }
@@ -168,13 +180,14 @@
     return Math.min(totalRows - 1, Math.round((d / 9) * (totalRows - 1)));
   }
 
-  global.KaiTubeListUi = {
+  global.AynListUi = {
     buildVideoRow,
     buildChannelRow,
     buildMessageRow,
     buildCommentRow,
     buildMoreRow,
     buildTextRow,
+    buildInfoRow,
     clearList,
     applyFocus,
     rowCount,

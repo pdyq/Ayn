@@ -1,12 +1,12 @@
-/* KaiTube — app-specific header and tabs. */
+/* Ayn: app-specific header and tabs. */
 
 .main-view {
   background: var(--kai-bg);
 }
 
 #search-field {
-  flex: 0 0 36px;
-  height: 36px;
+  flex: 0 0 40px;
+  height: 40px;
 }
 
 .kt-search-type {
@@ -17,6 +17,77 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--kai-accent-strong);
+}
+
+.search-page-view {
+  background: var(--kai-bg);
+}
+
+.kt-separator {
+  flex: 0 0 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.kt-separator-pill {
+  width: 34px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--kai-border);
+}
+
+.kt-search-tab-field {
+  margin: 0;
+}
+
+.kt-search-tab-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--kai-font-primary);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--kai-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kt-search-tab-text.is-placeholder {
+  color: var(--kai-text-muted);
+}
+
+.kt-search-tab-field.is-focused {
+  background: var(--kai-focus-bg);
+  box-shadow: none;
+}
+
+.kt-search-tab-field.is-focused .kt-search-tab-text,
+.kt-search-tab-field.is-focused .kt-search-type,
+.kt-search-tab-field.is-focused .kai-search-field-icon {
+  color: var(--kai-focus-text);
+}
+
+#search-field.is-active {
+  background: var(--kai-focus-bg);
+  box-shadow: none;
+}
+
+#search-field.is-active .kai-search-field-input {
+  color: var(--kai-focus-text);
+  caret-color: var(--kai-focus-text);
+}
+
+#search-field.is-active .kai-search-field-icon,
+#search-field.is-active .kt-search-type {
+  color: var(--kai-focus-text);
+}
+
+#search-field.is-active .kai-search-field-input::placeholder {
+  color: var(--kai-focus-text);
+  opacity: 0.72;
 }
 
 .kai-tab-bar {

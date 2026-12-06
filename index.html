@@ -3,51 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>KaiTube</title>
+  <title>Ayn</title>
   <link rel="icon" type="image/png" href="/icons/icon-112.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="vendor/kaios-ui/kaios-ui.css" />
-  <link rel="stylesheet" href="css/base.css?v=2" />
-  <link rel="stylesheet" href="css/chrome.css?v=2" />
-  <link rel="stylesheet" href="css/lists.css?v=2" />
-  <link rel="stylesheet" href="css/watch.css?v=2" />
-  <link rel="stylesheet" href="css/comments.css?v=2" />
-  <link rel="stylesheet" href="css/settings.css?v=2" />
+  <link rel="stylesheet" href="css/base.css?v=8" />
+  <link rel="stylesheet" href="css/chrome.css?v=8" />
+  <link rel="stylesheet" href="css/lists.css?v=8" />
+  <link rel="stylesheet" href="css/watch.css?v=8" />
+  <link rel="stylesheet" href="css/comments.css?v=8" />
+  <link rel="stylesheet" href="css/settings.css?v=8" />
 </head>
 <body data-theme="light" data-accent="red">
-  <script src="js/theme.js?v=2"></script>
+  <script src="js/theme.js?v=8"></script>
   <div class="kai-app">
     <!-- Main Screen: tabs + per-tab list -->
     <div id="main-screen" class="screen" style="display: none;">
       <header class="kai-header">
-        <div class="kai-header-title"><span id="main-header-title">KaiTube</span></div>
+        <div class="kai-header-title"><span id="main-header-title">Ayn</span></div>
       </header>
       <div id="main-tab-bar" class="kai-tab-bar">
         <div class="kai-tab is-active" data-tab="subscriptions">Follow</div>
         <div class="kai-tab" data-tab="search">Search</div>
         <div class="kai-tab" data-tab="history">History</div>
       </div>
-      <div id="search-field" class="kai-search-field" hidden>
+      <main class="view main-view">
+        <div id="subs-list" class="kt-list"></div>
+        <div id="search-tab-field" class="kai-search-field kt-search-tab-field" hidden>
+          <svg class="kai-search-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="4.5" />
+            <path d="M10 10l4 4" />
+          </svg>
+          <span id="search-tab-text" class="kt-search-tab-text">Search YouTube</span>
+          <span id="search-tab-type" class="kt-search-type">All</span>
+        </div>
+        <div id="search-tab-list" class="kt-list" hidden></div>
+        <div id="history-list" class="kt-list" hidden></div>
+      </main>
+    </div>
+
+    <!-- Search Screen: input, divider, recent searches / results -->
+    <div id="search-screen" class="screen" style="display: none;">
+      <header class="kai-header">
+        <div class="kai-header-title">Search</div>
+      </header>
+      <div id="search-field" class="kai-search-field">
         <svg class="kai-search-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
           <circle cx="6.5" cy="6.5" r="4.5" />
           <path d="M10 10l4 4" />
         </svg>
         <input id="search-input" class="kai-search-field-input" type="text" placeholder="Search YouTube" />
-        <span id="search-type" class="kt-search-type" hidden>All</span>
+        <span id="search-type" class="kt-search-type">All</span>
       </div>
-      <main class="view main-view">
-        <div id="subs-list" class="kt-list"></div>
-        <div id="search-list" class="kt-list" hidden></div>
-        <div id="history-list" class="kt-list" hidden></div>
+      <div class="kt-separator" aria-hidden="true"><span class="kt-separator-pill"></span></div>
+      <main class="view search-page-view">
+        <div id="search-page-list" class="kt-list"></div>
       </main>
     </div>
 
-    <!-- Watch Screen: thumbnail, title, views, creator -->
+    <!-- Watch Screen: page 1 video details, page 2 comments -->
     <div id="watch-screen" class="screen" style="display: none;">
       <header class="kai-header">
-        <div class="kai-header-title">Watch</div>
+        <div class="kai-header-title"><span id="watch-header-title">Watch</span></div>
       </header>
-      <main class="view watch-view">
+      <div id="watch-tab-bar" class="kai-tab-bar kt-watch-tab-bar">
+        <div class="kai-tab is-active" data-watch-page="video">Player</div>
+        <div class="kai-tab" data-watch-page="comments">Comments</div>
+      </div>
+      <main id="watch-page" class="view watch-view">
         <div id="watch-video-target" class="watch-art">
           <img id="watch-thumb" alt="" />
           <span id="watch-duration" class="watch-duration-badge"></span>
@@ -65,12 +88,9 @@
             <span id="watch-collabs" class="kt-collabs" hidden></span>
           </div>
         </div>
-        <div id="watch-comments-row" class="kai-list-row watch-comments-row" role="button">
-          <div class="kai-list-row-text">
-            <div class="kai-list-row-primary">Comments</div>
-          </div>
-          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
-        </div>
+      </main>
+      <main id="watch-comments-page" class="view watch-comments-page" hidden>
+        <div id="comments-list" class="kt-list"></div>
       </main>
     </div>
 
@@ -81,16 +101,6 @@
       </header>
       <main class="view">
         <div id="channel-list" class="kt-list"></div>
-      </main>
-    </div>
-
-    <!-- Comments Screen: paged comments for the watched video -->
-    <div id="comments-screen" class="screen" style="display: none;">
-      <header class="kai-header">
-        <div class="kai-header-title"><span id="comments-header-title">Comments</span></div>
-      </header>
-      <main class="view">
-        <div id="comments-list" class="kt-list"></div>
       </main>
     </div>
 
@@ -167,6 +177,12 @@
           </div>
           <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
         </div>
+        <div id="srow-flip" class="kai-list-row" data-nav data-action="flip" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Flip Control in Fullscreen</div>
+            <div class="kai-list-row-secondary" id="sval-flip">On</div>
+          </div>
+        </div>
         <div id="srow-speed" class="kai-list-row" data-nav data-action="speed" role="button">
           <div class="kai-list-row-text">
             <div class="kai-list-row-primary">Playback Speed</div>
@@ -234,7 +250,7 @@
       <div id="settings-page-endpoints" class="view settings-content" hidden>
         <div id="srow-endpoint-default" class="kai-list-row" data-nav data-endpoint="default" role="button">
           <div class="kai-list-row-text">
-            <div class="kai-list-row-primary">Default (mac.taildfe6c0.ts.net)</div>
+            <div class="kai-list-row-primary">Default (ayn-bridge.pdyq.fyi)</div>
           </div>
           <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
         </div>
@@ -272,12 +288,16 @@
       </div>
 
       <div id="settings-page-speed" class="view settings-content" hidden>
-        <div class="kai-list-row" data-nav data-speed="1" role="button">
-          <div class="kai-list-row-text"><div class="kai-list-row-primary">Normal (1x)</div></div>
+        <div class="kai-list-row" data-nav data-speed="0.5" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">0.5x</div></div>
           <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
         </div>
-        <div class="kai-list-row" data-nav data-speed="1.25" role="button">
-          <div class="kai-list-row-text"><div class="kai-list-row-primary">1.25x</div></div>
+        <div class="kai-list-row" data-nav data-speed="0.75" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">0.75x</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-speed="1" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Normal (1x)</div></div>
           <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
         </div>
         <div class="kai-list-row" data-nav data-speed="1.5" role="button">
@@ -286,6 +306,10 @@
         </div>
         <div class="kai-list-row" data-nav data-speed="2" role="button">
           <div class="kai-list-row-text"><div class="kai-list-row-primary">2x</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-speed="3" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">3x</div></div>
           <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
         </div>
       </div>
@@ -356,7 +380,7 @@
     <!-- Native-style KaiOS Modal Dialog -->
     <div id="kai-dialog-backdrop" class="kai-dialog-backdrop" hidden>
       <div class="kai-dialog" role="alertdialog" aria-modal="true" aria-labelledby="kai-dialog-title">
-        <div id="kai-dialog-title" class="kai-dialog-title">KaiTube</div>
+        <div id="kai-dialog-title" class="kai-dialog-title">Ayn</div>
         <div class="kai-dialog-body">
           <div id="kai-dialog-message" class="kai-dialog-primary"></div>
         </div>
@@ -370,20 +394,20 @@
     </footer>
   </div>
 
-  <script src="js/storage.js?v=2"></script>
-  <script src="js/instances.js?v=2"></script>
-  <script src="js/invidious-api.js?v=2"></script>
-  <script src="js/softkeys.js?v=2"></script>
-  <script src="js/list-ui.js?v=2"></script>
-  <script src="js/dialog-controller.js?v=2"></script>
-  <script src="js/subscriptions.js?v=2"></script>
-  <script src="js/channel-view.js?v=2"></script>
-  <script src="js/search-view.js?v=2"></script>
-  <script src="js/history-view.js?v=2"></script>
-  <script src="js/watch-view.js?v=2"></script>
-  <script src="js/comments-view.js?v=2"></script>
-  <script src="js/player.js?v=2"></script>
-  <script src="js/settings-controller.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/storage.js?v=8"></script>
+  <script src="js/instances.js?v=8"></script>
+  <script src="js/invidious-api.js?v=8"></script>
+  <script src="js/softkeys.js?v=8"></script>
+  <script src="js/list-ui.js?v=8"></script>
+  <script src="js/dialog-controller.js?v=8"></script>
+  <script src="js/subscriptions.js?v=8"></script>
+  <script src="js/channel-view.js?v=8"></script>
+  <script src="js/search-view.js?v=8"></script>
+  <script src="js/history-view.js?v=8"></script>
+  <script src="js/watch-view.js?v=8"></script>
+  <script src="js/comments-view.js?v=8"></script>
+  <script src="js/player.js?v=8"></script>
+  <script src="js/settings-controller.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>

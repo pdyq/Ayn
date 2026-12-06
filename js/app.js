@@ -3,19 +3,19 @@
 
   const TABS = Object.freeze(["subscriptions", "search", "history"]);
 
-  class KaiTubeApp {
+  class AynApp {
     constructor() {
       this.currentScreen = "";
       this.currentTab = "subscriptions";
 
-      this.storage = global.KaiTubeStorage;
-      this.instances = global.KaiTubeInstances;
+      this.storage = global.AynStorage;
+      this.instances = global.AynInstances;
 
       this.screens = {
         main: document.getElementById("main-screen"),
+        search: document.getElementById("search-screen"),
         watch: document.getElementById("watch-screen"),
         channel: document.getElementById("channel-screen"),
-        comments: document.getElementById("comments-screen"),
         player: document.getElementById("player-screen"),
         settings: document.getElementById("settings-screen")
       };
@@ -27,17 +27,17 @@
         toast: document.getElementById("kai-toast")
       };
 
-      this.softkeys = new global.KaiTubeSoftkeys();
-      this.dialog = new global.KaiTubeDialogController(this);
+      this.softkeys = new global.AynSoftkeys();
+      this.dialog = new global.AynDialogController(this);
 
-      this.subscriptions = new global.KaiTubeSubscriptions(this);
-      this.channelView = new global.KaiTubeChannelView(this);
-      this.searchView = new global.KaiTubeSearchView(this);
-      this.historyView = new global.KaiTubeHistoryView(this);
-      this.watchView = new global.KaiTubeWatchView(this);
-      this.commentsView = new global.KaiTubeCommentsView(this);
-      this.player = new global.KaiTubePlayer(this);
-      this.settings = new global.KaiTubeSettingsController(this);
+      this.subscriptions = new global.AynSubscriptions(this);
+      this.channelView = new global.AynChannelView(this);
+      this.searchView = new global.AynSearchView(this);
+      this.historyView = new global.AynHistoryView(this);
+      this.watchView = new global.AynWatchView(this);
+      this.commentsView = new global.AynCommentsView(this);
+      this.player = new global.AynPlayer(this);
+      this.settings = new global.AynSettingsController(this);
 
       this.toastTimer = null;
       this.healthChecked = false;
@@ -106,12 +106,12 @@
 
       if (screenName === "main") {
         this.updateMainChrome();
+      } else if (screenName === "search") {
+        this.searchView.show();
       } else if (screenName === "watch") {
         this.watchView.show();
       } else if (screenName === "channel") {
         this.channelView.show();
-      } else if (screenName === "comments") {
-        this.commentsView.show();
       } else if (screenName === "player") {
         this.player.show();
       } else if (screenName === "settings") {
@@ -144,7 +144,7 @@
         tab.classList.toggle("is-active", tab.dataset.tab === this.currentTab);
       });
 
-      let title = "KaiTube";
+      let title = "Ayn";
       if (this.currentTab === "subscriptions") {
         title = "Follow";
       } else if (this.currentTab === "search") {
@@ -155,13 +155,13 @@
       if (this.els.headerTitle) this.els.headerTitle.textContent = title;
 
       this.subscriptions.hide();
-      this.searchView.hide();
+      this.searchView.hideTab();
       this.historyView.hide();
 
       if (this.currentTab === "subscriptions") {
         this.subscriptions.show();
       } else if (this.currentTab === "search") {
-        this.searchView.show();
+        this.searchView.showTab();
       } else if (this.currentTab === "history") {
         this.historyView.show();
       }
@@ -199,14 +199,8 @@
       if (target === "watch") this.watchView.focusTarget(1);
     }
 
-    openComments(videoId) {
-      this.showScreen("comments");
-      this.commentsView.open(videoId);
-    }
-
-    closeComments() {
-      this.showScreen("watch");
-      this.watchView.focusTarget(2);
+    openSearch() {
+      this.showScreen("search");
     }
 
     openSettings() {
@@ -258,6 +252,16 @@
 
       if (this.currentScreen === "main") {
         this.handleMainKeyDown(event);
+      } else if (this.currentScreen === "search") {
+        if (!this.searchView.handleKeyDown(event)) {
+          if (event.key === "Backspace" || event.key === "Escape") {
+            event.preventDefault();
+            this.backToMain();
+          } else if (event.key === "SoftRight") {
+            event.preventDefault();
+            this.openSettings();
+          }
+        }
       } else if (this.currentScreen === "watch") {
         this.watchView.handleKeyDown(event);
       } else if (this.currentScreen === "channel") {
@@ -265,8 +269,6 @@
           event.preventDefault();
           this.openSettings();
         }
-      } else if (this.currentScreen === "comments") {
-        this.commentsView.handleKeyDown(event);
       } else if (this.currentScreen === "player") {
         this.player.handleKeyDown(event);
       } else if (this.currentScreen === "settings") {
@@ -309,13 +311,13 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     try {
-      const app = new KaiTubeApp();
-      global.kaiTubeApp = app;
+      const app = new AynApp();
+      global.aynApp = app;
       app.init();
     } catch (err) {
-      console.error("[KaiTube] Launch failed:", err);
+      console.error("[Ayn] Launch failed:", err);
     }
   });
 
-  global.KaiTubeApp = KaiTubeApp;
+  global.AynApp = AynApp;
 })(window);

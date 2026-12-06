@@ -191,11 +191,11 @@
     }
   }
 
-  const KaiTubeInstances = new InstanceRotator(global.KaiTubeStorage);
+  const AynInstances = new InstanceRotator(global.AynStorage);
 
-  KaiTubeInstances.normalizeBase = normalizeBase;
-  KaiTubeInstances.normalizeBridgeBase = normalizeBridgeBase;
-  KaiTubeInstances.DEFAULTS = DEFAULTS;
+  AynInstances.normalizeBase = normalizeBase;
+  AynInstances.normalizeBridgeBase = normalizeBridgeBase;
+  AynInstances.DEFAULTS = DEFAULTS;
 
-  global.KaiTubeInstances = KaiTubeInstances;
+  global.AynInstances = AynInstances;
 })(window);

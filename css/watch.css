@@ -1,8 +1,19 @@
-/* KaiTube — watch screen and player. */
+/* Ayn: watch screen and player. */
 
 .watch-view {
   background: var(--kai-bg);
-  overflow-y: auto;
+  overflow: hidden;
+}
+
+.watch-view[hidden],
+.watch-comments-page[hidden] {
+  display: none;
+}
+
+.watch-comments-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--kai-bg);
 }
 
 .watch-art {
@@ -129,7 +140,7 @@
   display: none;
 }
 
-/* Watch hub focus targets: video card, creator, comments row. */
+/* Watch hub focus targets: video card and creator. */
 
 .watch-art.is-focused {
   outline: 3px solid var(--kai-accent);
@@ -148,10 +159,6 @@
 .watch-target.is-focused .kt-creator-subs,
 .watch-target.is-focused .kt-collabs {
   color: var(--kai-focus-text);
-}
-
-.watch-comments-row {
-  flex: 0 0 var(--kai-row-height);
 }
 
 /* Player */

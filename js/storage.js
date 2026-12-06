@@ -1,15 +1,15 @@
 (function (global) {
   "use strict";
 
-  const SETTINGS_KEY = "kaitube.settings.v1";
-  const SUBS_KEY = "kaitube.subs.v1";
-  const FEED_CACHE_KEY = "kaitube.feedcache.v1";
-  const HISTORY_KEY = "kaitube.history.v1";
+  const SETTINGS_KEY = "ayn.settings.v1";
+  const SUBS_KEY = "ayn.subs.v1";
+  const FEED_CACHE_KEY = "ayn.feedcache.v1";
+  const HISTORY_KEY = "ayn.history.v1";
   const HISTORY_LIMIT = 50;
-  const SEARCHES_KEY = "kaitube.searches.v1";
+  const SEARCHES_KEY = "ayn.searches.v1";
   const SEARCHES_LIMIT = 10;
 
-  const DEFAULT_BRIDGE_URL = "https://mac.taildfe6c0.ts.net";
+  const DEFAULT_BRIDGE_URL = "https://ayn-bridge.pdyq.fyi";
   const MODES = Object.freeze(["bridge", "invidious"]);
   const BRIDGE_ENDPOINTS = Object.freeze(["default", "custom"]);
   const START_TABS = Object.freeze(["subscriptions", "search", "history"]);
@@ -21,12 +21,13 @@
     bridge: DEFAULT_BRIDGE_URL,
     quality: "360",
     speed: "1",
+    flipFullscreen: true,
     startTab: "subscriptions",
     region: "US"
   });
 
   const QUALITIES = Object.freeze(["144", "240", "360", "audio"]);
-  const SPEEDS = Object.freeze(["1", "1.25", "1.5", "2"]);
+  const SPEEDS = Object.freeze(["0.5", "0.75", "1", "1.5", "2", "3"]);
 
   function normalizeSpeed(value) {
     const raw = String(value || "").trim();
@@ -79,6 +80,7 @@
         bridge: DEFAULT_BRIDGE_URL,
         quality: normalizeQuality(settings.quality),
         speed: normalizeSpeed(settings.speed),
+        flipFullscreen: settings.flipFullscreen !== false,
         startTab: START_TABS.includes(settings.startTab)
           ? settings.startTab
           : "subscriptions",
@@ -95,6 +97,7 @@
       bridge,
       quality: normalizeQuality(settings.quality),
       speed: normalizeSpeed(settings.speed),
+      flipFullscreen: settings.flipFullscreen !== false,
       startTab: START_TABS.includes(settings.startTab)
         ? settings.startTab
         : "subscriptions",
@@ -132,7 +135,7 @@
     };
   }
 
-  const KaiTubeStorage = {
+  const AynStorage = {
     QUALITIES,
     SPEEDS,
     MODES,
@@ -208,6 +211,16 @@
     setSpeed(value) {
       const settings = this.getSettings();
       settings.speed = normalizeSpeed(value);
+      this.saveSettings(settings);
+    },
+
+    getFlipFullscreen() {
+      return this.getSettings().flipFullscreen !== false;
+    },
+
+    setFlipFullscreen(value) {
+      const settings = this.getSettings();
+      settings.flipFullscreen = Boolean(value);
       this.saveSettings(settings);
     },
 
@@ -392,5 +405,5 @@
     }
   };
 
-  global.KaiTubeStorage = KaiTubeStorage;
+  global.AynStorage = AynStorage;
 })(window);

@@ -1,7 +1,7 @@
 (function (global) {
   "use strict";
 
-  class KaiTubeDialogController {
+  class AynDialogController {
     constructor(app) {
       this.app = app;
       this.openState = false;
@@ -42,7 +42,7 @@
       this.onConfirm = onConfirm || null;
       this.onCancel = onCancel || null;
       this.confirmLabel = confirmLabel || "OK";
-      if (this.elTitle) this.elTitle.innerText = title || "KaiTube";
+      if (this.elTitle) this.elTitle.innerText = title || "Ayn";
       if (this.elMessage) this.elMessage.innerText = message;
       this.elBackdrop.hidden = false;
       if (this.isConfirm) {
@@ -105,5 +105,5 @@
     }
   }
 
-  global.KaiTubeDialogController = KaiTubeDialogController;
+  global.AynDialogController = AynDialogController;
 })(window);

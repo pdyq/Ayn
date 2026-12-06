@@ -6,7 +6,7 @@
   const SEARCH_PAGE_SIZE = 20;
   const SEARCH_MAX_PAGES = 5;
 
-  class KaiTubeApiError extends Error {
+  class AynApiError extends Error {
     constructor(name, message, base) {
       super(message);
       this.name = name;
@@ -186,12 +186,12 @@
 
   function normalizeVideoDetails(json, base) {
     if (!json || typeof json !== "object") {
-      throw new KaiTubeApiError("InvalidData", "Video data is missing or malformed", base);
+      throw new AynApiError("InvalidData", "Video data is missing or malformed", base);
     }
 
     const videoId = String(json.videoId || "").trim();
     if (!videoId) {
-      throw new KaiTubeApiError("InvalidData", "Video data is missing or malformed", base);
+      throw new AynApiError("InvalidData", "Video data is missing or malformed", base);
     }
 
     const recommended = Array.isArray(json.recommendedVideos)
@@ -264,23 +264,23 @@
 
   function classifyStatus(status) {
     if (status === 404) {
-      return new KaiTubeApiError("NotFound", "This item could not be found.", "");
+      return new AynApiError("NotFound", "This item could not be found.", "");
     }
     if (status === 403) {
-      return new KaiTubeApiError(
+      return new AynApiError(
         "AuthBlocked",
         "This server is currently blocked by YouTube.",
         ""
       );
     }
     if (status === 429 || status >= 500) {
-      return new KaiTubeApiError(
+      return new AynApiError(
         "RateLimited",
         `This server is overloaded (HTTP ${status}).`,
         ""
       );
     }
-    return new KaiTubeApiError("HTTPError", `Server error (HTTP ${status}).`, "");
+    return new AynApiError("HTTPError", `Server error (HTTP ${status}).`, "");
   }
 
   function buildUrl(base, path, params) {
@@ -326,10 +326,10 @@
       const json = await response.json();
       return { json, base };
     } catch (err) {
-      if (err instanceof KaiTubeApiError) throw err;
+      if (err instanceof AynApiError) throw err;
       if (err && err.name === "AbortError") {
         if (callerSignal && callerSignal.aborted) {
-          const aborted = new KaiTubeApiError(
+          const aborted = new AynApiError(
             "Aborted",
             "Request cancelled",
             base
@@ -337,7 +337,7 @@
           aborted.status = 0;
           throw aborted;
         }
-        const timedOut = new KaiTubeApiError(
+        const timedOut = new AynApiError(
           "InstanceDown",
           "This server did not respond in time.",
           base
@@ -345,7 +345,7 @@
         timedOut.status = 0;
         throw timedOut;
       }
-      const down = new KaiTubeApiError(
+      const down = new AynApiError(
         "InstanceDown",
         "This server could not be reached.",
         base
@@ -361,7 +361,7 @@
   }
 
   async function request(path, params, callerSignal, options) {
-    const instances = global.KaiTubeInstances;
+    const instances = global.AynInstances;
     const bridge = instances.getBridgeBase();
     // Continuation tokens are only valid on the backend that issued them, so
     // comment paging pins to that base and never falls back mid-list.
@@ -409,7 +409,7 @@
     }
 
     if (!triedAny) {
-      throw new KaiTubeApiError(
+      throw new AynApiError(
         "NoInstances",
         "No video servers are configured. Check Settings.",
         ""
@@ -419,7 +419,7 @@
     if (pinnedBase) {
       throw (
         lastError ||
-        new KaiTubeApiError(
+        new AynApiError(
           "InstanceDown",
           "This server could not be reached.",
           pinnedBase
@@ -428,7 +428,7 @@
     }
 
     const bridgeMode = instances.isBridgeMode ? instances.isBridgeMode() : true;
-    const allDown = new KaiTubeApiError(
+    const allDown = new AynApiError(
       "AllDown",
       bridgeMode
         ? "The bridge could not serve this request right now. Try again later, or switch Mode to Invidious in Settings."
@@ -441,7 +441,7 @@
 
   function friendlyMessage(err) {
     if (!err) return "Something went wrong.";
-    if (err instanceof KaiTubeApiError) {
+    if (err instanceof AynApiError) {
       switch (err.name) {
         case "AuthBlocked":
           return "This server is currently blocked by YouTube. Trying another server.";
@@ -461,7 +461,7 @@
     return "Network error. Check your connection.";
   }
 
-  const KaiTubeApi = {
+  const AynApi = {
     SEARCH_PAGE_SIZE,
     SEARCH_MAX_PAGES,
 
@@ -541,7 +541,7 @@
             channelName
           );
           if (items.length > 0) return items;
-          lastError = new KaiTubeApiError(
+          lastError = new AynApiError(
             "NotFound",
             "No videos found for this channel.",
             ""
@@ -555,14 +555,14 @@
       if (result) {
         const items = normalizeChannelLatest(result.json, result.base, channelName);
         if (items.length > 0) return items;
-        lastError = new KaiTubeApiError(
+        lastError = new AynApiError(
           "NotFound",
           "No videos found for this channel.",
           ""
         );
       }
 
-      throw lastError || new KaiTubeApiError("NotFound", "No videos found.", "");
+      throw lastError || new AynApiError("NotFound", "No videos found.", "");
     },
 
     async getComments(videoId, options, signal) {
@@ -586,6 +586,6 @@
     }
   };
 
-  global.KaiTubeApi = KaiTubeApi;
-  global.KaiTubeApiError = KaiTubeApiError;
+  global.AynApi = AynApi;
+  global.AynApiError = AynApiError;
 })(window);

@@ -44,7 +44,7 @@
     }
   }
 
-  const KaiTubeTheme = {
+  const AynTheme = {
     THEMES,
     ACCENTS,
 
@@ -87,10 +87,10 @@
     }
   };
 
-  global.KaiTubeTheme = KaiTubeTheme;
-  KaiTubeTheme.loadAndApply();
+  global.AynTheme = AynTheme;
+  AynTheme.loadAndApply();
 
   if (!document.body) {
-    document.addEventListener("DOMContentLoaded", () => KaiTubeTheme.loadAndApply());
+    document.addEventListener("DOMContentLoaded", () => AynTheme.loadAndApply());
   }
 })(window);

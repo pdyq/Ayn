@@ -1,11 +1,11 @@
 (function (global) {
   "use strict";
 
-  class KaiTubeWatchView {
+  class AynWatchView {
     constructor(app) {
       this.app = app;
-      this.storage = global.KaiTubeStorage;
-      this.api = global.KaiTubeApi;
+      this.storage = global.AynStorage;
+      this.api = global.AynApi;
 
       this.elThumb = document.getElementById("watch-thumb");
       this.elDuration = document.getElementById("watch-duration");
@@ -18,7 +18,10 @@
       this.elCollabs = document.getElementById("watch-collabs");
       this.elVideoTarget = document.getElementById("watch-video-target");
       this.elChannelTarget = document.getElementById("watch-channel-target");
-      this.elCommentsRow = document.getElementById("watch-comments-row");
+      this.elPage = document.getElementById("watch-page");
+      this.elCommentsPage = document.getElementById("watch-comments-page");
+      this.elHeaderTitle = document.getElementById("watch-header-title");
+      this.elTabBar = document.getElementById("watch-tab-bar");
 
       this.videoId = "";
       this.details = null;
@@ -26,6 +29,7 @@
       this.resumeSec = 0;
       this.abortController = null;
       this.focusIndex = 0;
+      this.page = "video";
     }
 
     abortPending() {
@@ -47,6 +51,8 @@
       this.loading = Boolean(this.videoId);
       this.resumeSec = Math.max(0, Number(opts.resumeSec) || 0);
       this.focusIndex = 0;
+      this.page = "video";
+      this.applyPageVisibility();
 
       const hintTitle = hint && hint.title ? hint.title : "";
       this.renderLoading(hintTitle);
@@ -82,11 +88,52 @@
     }
 
     show() {
+      this.applyPageVisibility();
+      if (this.page === "comments") {
+        this.app.commentsView.applyTitle();
+        this.app.commentsView.render();
+        this.app.commentsView.updateSoftkeys();
+        return;
+      }
       if (this.loading) {
         this.renderLoading(this.details ? this.details.title : "");
       } else if (this.details) {
         this.render();
       }
+      this.applyFocus();
+      this.updateSoftkeys();
+    }
+
+    applyPageVisibility() {
+      const onComments = this.page === "comments";
+      if (this.elPage) this.elPage.hidden = onComments;
+      if (this.elCommentsPage) this.elCommentsPage.hidden = !onComments;
+      if (this.elHeaderTitle && !onComments) {
+        this.elHeaderTitle.textContent = "Watch";
+      }
+      if (this.elTabBar) {
+        const tabs = this.elTabBar.querySelectorAll(".kai-tab");
+        tabs.forEach((tab) => {
+          tab.classList.toggle(
+            "is-active",
+            tab.dataset.watchPage === this.page
+          );
+        });
+      }
+    }
+
+    showComments() {
+      if (!this.details || !this.details.videoId) return;
+      if (this.page === "comments") return;
+      this.page = "comments";
+      this.applyPageVisibility();
+      this.app.commentsView.showPage(this.details.videoId);
+    }
+
+    showVideoPage() {
+      if (this.page !== "comments") return;
+      this.page = "video";
+      this.applyPageVisibility();
       this.applyFocus();
       this.updateSoftkeys();
     }
@@ -120,7 +167,7 @@
       if (this.elDuration) {
         this.elDuration.textContent =
           details.lengthSeconds > 0
-            ? global.KaiTubeApi.formatDuration(details.lengthSeconds)
+            ? global.AynApi.formatDuration(details.lengthSeconds)
             : details.liveNow
               ? "LIVE"
               : "";
@@ -131,7 +178,7 @@
       const viewParts = [];
       if (details.viewCount > 0) {
         viewParts.push(
-          `${global.KaiTubeApi.formatCount(details.viewCount)} views`
+          `${global.AynApi.formatCount(details.viewCount)} views`
         );
       }
       if (details.publishedText) viewParts.push(details.publishedText);
@@ -156,11 +203,7 @@
     }
 
     applyFocus() {
-      const targets = [
-        this.elVideoTarget,
-        this.elChannelTarget,
-        this.elCommentsRow
-      ];
+      const targets = [this.elVideoTarget];
       targets.forEach((target, index) => {
         if (target) {
           target.classList.toggle("is-focused", index === this.focusIndex);
@@ -172,45 +215,21 @@
       }
     }
 
-    moveFocus(delta) {
-      this.focusIndex = (this.focusIndex + delta + 3) % 3;
+    moveFocus() {
+      // The video card is the only focusable target on the player page.
+      this.focusIndex = 0;
       this.applyFocus();
       this.updateSoftkeys();
     }
 
     focusTarget(index) {
-      this.focusIndex = Math.max(0, Math.min(2, Number(index) || 0));
+      this.focusIndex = 0;
       this.applyFocus();
       this.updateSoftkeys();
     }
 
-    openChannel() {
-      const details = this.details;
-      if (!details) return;
-      if (!details.authorId) {
-        this.app.showToast("Channel id is unavailable for this video.");
-        return;
-      }
-      this.app.openChannelVideos(
-        {
-          channelId: details.authorId,
-          name: details.author,
-          thumb: details.authorThumb || ""
-        },
-        "watch"
-      );
-    }
-
     activate() {
-      if (this.focusIndex === 1) {
-        this.openChannel();
-      } else if (this.focusIndex === 2) {
-        if (this.details && this.details.videoId) {
-          this.app.openComments(this.details.videoId);
-        }
-      } else {
-        this.play({ fullscreen: false });
-      }
+      this.play({ fullscreen: false });
     }
 
     // Some responses only carry the author name; resolve the avatar and
@@ -274,22 +293,38 @@
 
     updateSoftkeys() {
       if (this.app.currentScreen !== "watch") return;
+      if (this.page === "comments") return;
       if (!this.details) {
         this.app.softkeys.set("Back", "SELECT", "");
         return;
       }
       const left = this.isFollowing() ? "Unfollow" : "Follow";
-      const center = this.focusIndex === 0 ? "Play" : "Open";
-      this.app.softkeys.set(left, center, "Fullscreen");
+      this.app.softkeys.set(left, "Play", "Fullscreen");
     }
 
     handleKeyDown(event) {
-      if (event.key === "ArrowUp") {
+      if (this.page === "comments") {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          this.showVideoPage();
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+        } else if (event.key === "Backspace" || event.key === "Escape") {
+          event.preventDefault();
+          this.showVideoPage();
+        } else {
+          return this.app.commentsView.handleKeyDown(event);
+        }
+        return true;
+      }
+
+      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
-        this.moveFocus(-1);
-      } else if (event.key === "ArrowDown") {
+      } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        this.moveFocus(1);
+        this.showComments();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
       } else if (event.key === "Enter") {
         event.preventDefault();
         this.activate();
@@ -313,5 +348,5 @@
     }
   }
 
-  global.KaiTubeWatchView = KaiTubeWatchView;
+  global.AynWatchView = AynWatchView;
 })(window);

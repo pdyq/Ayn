@@ -12,17 +12,22 @@
     video: "Channels",
     channel: "All"
   });
+  const PLACEHOLDER = "Search YouTube";
 
-  class KaiTubeSearchView {
+  class AynSearchView {
     constructor(app) {
       this.app = app;
-      this.storage = global.KaiTubeStorage;
-      this.api = global.KaiTubeApi;
-      this.ui = global.KaiTubeListUi;
+      this.storage = global.AynStorage;
+      this.api = global.AynApi;
+      this.ui = global.AynListUi;
 
+      this.elTabField = document.getElementById("search-tab-field");
+      this.elTabText = document.getElementById("search-tab-text");
+      this.elTabType = document.getElementById("search-tab-type");
+      this.elTabList = document.getElementById("search-tab-list");
       this.elField = document.getElementById("search-field");
       this.elInput = document.getElementById("search-input");
-      this.elList = document.getElementById("search-list");
+      this.elList = document.getElementById("search-page-list");
       this.elType = document.getElementById("search-type");
 
       this.query = "";
@@ -32,15 +37,25 @@
       this.page = 1;
       this.hasMore = false;
       this.loading = false;
-      this.focusIndex = -1;
+      this.tabFocusIndex = 0;
+      this.pageFocusIndex = -1;
 
       this.bindEvents();
     }
 
     bindEvents() {
       if (this.elInput) {
-        this.elInput.addEventListener("blur", () => this.updateSoftkeys());
-        this.elInput.addEventListener("focus", () => this.updateSoftkeys());
+        this.elInput.addEventListener("blur", () => {
+          if (this.app.currentScreen !== "search") return;
+          this.applyPageFocus();
+          this.updateSoftkeys();
+        });
+        this.elInput.addEventListener("focus", () => {
+          if (this.app.currentScreen !== "search") return;
+          this.pageFocusIndex = -1;
+          this.applyPageFocus();
+          this.updateSoftkeys();
+        });
       }
     }
 
@@ -56,96 +71,145 @@
       this.page = 1;
       this.hasMore = false;
       this.loading = false;
-      this.focusIndex = -1;
+      this.tabFocusIndex = 0;
+      this.pageFocusIndex = -1;
       if (this.elInput) this.elInput.value = "";
-      this.render();
+      this.renderTab();
+      this.renderPage();
+    }
+
+    // The Search tab keeps the search bar and the results. The fullscreen page
+    // is only for entering a query; it closes as soon as a search starts.
+    showTab() {
+      if (this.elTabField) this.elTabField.hidden = false;
+      if (this.elTabList) this.elTabList.hidden = false;
+      this.renderTab();
+      this.app.softkeys.set("", "Open", "Settings");
+    }
+
+    hideTab() {
+      if (this.elTabField) this.elTabField.hidden = true;
+      if (this.elTabList) this.elTabList.hidden = true;
+    }
+
+    renderTab() {
+      if (!this.elTabList) return;
+      this.updateTypeBadge();
+
+      if (this.elTabText) {
+        this.elTabText.textContent = this.query || PLACEHOLDER;
+        this.elTabText.classList.toggle("is-placeholder", !this.query);
+      }
+
+      this.ui.clearList(this.elTabList);
+
+      if (this.loading) {
+        this.elTabList.appendChild(this.ui.buildMessageRow("Searching..."));
+      } else if (!this.query) {
+        this.elTabList.appendChild(
+          this.ui.buildMessageRow("Press OK to search YouTube.")
+        );
+      } else if (this.items.length === 0) {
+        this.elTabList.appendChild(this.ui.buildMessageRow("No results found."));
+      } else {
+        this.items.forEach((item) => {
+          if (item.type === "channel") {
+            this.elTabList.appendChild(this.ui.buildChannelRow(item));
+          } else {
+            this.elTabList.appendChild(this.ui.buildVideoRow(item));
+          }
+        });
+        if (this.hasMore) {
+          this.elTabList.appendChild(this.ui.buildMoreRow("More results"));
+        }
+      }
+
+      const total = 1 + this.ui.rowCount(this.elTabList);
+      this.tabFocusIndex = Math.min(total - 1, Math.max(0, this.tabFocusIndex));
+      this.applyTabFocus();
+    }
+
+    applyTabFocus() {
+      if (this.elTabField) {
+        this.elTabField.classList.toggle("is-focused", this.tabFocusIndex === 0);
+      }
+      this.ui.applyFocus(this.elTabList, this.tabFocusIndex - 1);
     }
 
     show() {
       if (this.elField) this.elField.hidden = false;
       if (this.elList) this.elList.hidden = false;
-      this.render();
-      this.updateSoftkeys();
+      if (this.elInput) this.elInput.value = this.query;
+      this.pageFocusIndex = -1;
+      this.renderPage();
+      this.focusInput();
     }
 
     hide() {
+      if (this.isInputFocused()) this.elInput.blur();
       if (this.elField) this.elField.hidden = true;
       if (this.elList) this.elList.hidden = true;
-      if (this.isInputFocused()) this.elInput.blur();
+    }
+
+    renderPage() {
+      if (!this.elList) return;
+      this.updateTypeBadge();
+      this.ui.clearList(this.elList);
+      this.recents = this.storage.getRecentSearches();
+
+      if (this.recents.length > 0) {
+        this.recents.forEach((recent) => {
+          this.elList.appendChild(this.ui.buildTextRow(recent));
+        });
+      } else {
+        this.elList.appendChild(
+          this.ui.buildMessageRow("Type to search YouTube.")
+        );
+      }
+
+      const total = this.ui.rowCount(this.elList);
+      this.pageFocusIndex =
+        total === 0
+          ? -1
+          : Math.min(total - 1, Math.max(-1, this.pageFocusIndex));
+      this.applyPageFocus();
+    }
+
+    applyPageFocus() {
+      if (this.elField) {
+        this.elField.classList.toggle("is-active", this.pageFocusIndex === -1);
+      }
+      this.ui.applyFocus(this.elList, this.pageFocusIndex);
     }
 
     updateSoftkeys() {
-      const center = this.isInputFocused() ? "Search" : "SELECT";
-      const left = this.showingRecents()
-        ? "Clear"
-        : TYPE_ACTIONS[this.type] || "Videos";
-      this.app.softkeys.set(left, center, "Settings");
-    }
-
-    showingRecents() {
-      return (
-        !this.query &&
-        !this.loading &&
-        this.items.length === 0 &&
-        this.recents.length > 0
-      );
+      if (this.app.currentScreen !== "search") return;
+      const typing = this.isInputFocused();
+      let left = "";
+      if (typing) {
+        left = TYPE_ACTIONS[this.type] || "Videos";
+      } else if (this.recents.length > 0) {
+        left = "Clear";
+      }
+      this.app.softkeys.set(left, typing ? "Search" : "Open", "Settings");
     }
 
     updateTypeBadge() {
-      if (!this.elType) return;
-      this.elType.textContent = TYPE_LABELS[this.type] || "All";
-      this.elType.hidden = false;
-    }
-
-    render() {
-      if (!this.elList) return;
-      this.ui.clearList(this.elList);
-      this.updateTypeBadge();
-
-      if (this.loading) {
-        this.elList.appendChild(this.ui.buildMessageRow("Searching..."));
-        return;
+      const label = TYPE_LABELS[this.type] || "All";
+      if (this.elType) {
+        this.elType.textContent = label;
+        this.elType.hidden = false;
       }
-
-      if (!this.query) {
-        this.recents = this.storage.getRecentSearches();
-        if (this.recents.length > 0) {
-          this.elList.appendChild(
-            this.ui.buildMessageRow("Recent searches")
-          );
-          this.recents.forEach((query) => {
-            this.elList.appendChild(this.ui.buildTextRow(query));
-          });
-          this.ui.applyFocus(this.elList, this.focusIndex);
-          return;
-        }
-        this.elList.appendChild(this.ui.buildMessageRow("Press OK to search."));
-        return;
+      if (this.elTabType) {
+        this.elTabType.textContent = label;
+        this.elTabType.hidden = false;
       }
-
-      if (this.items.length === 0) {
-        this.elList.appendChild(this.ui.buildMessageRow("No results found."));
-        return;
-      }
-
-      this.items.forEach((item) => {
-        if (item.type === "channel") {
-          this.elList.appendChild(this.ui.buildChannelRow(item));
-        } else {
-          this.elList.appendChild(this.ui.buildVideoRow(item));
-        }
-      });
-
-      if (this.hasMore) {
-        this.elList.appendChild(this.ui.buildMoreRow("More results"));
-      }
-
-      this.ui.applyFocus(this.elList, this.focusIndex);
     }
 
     runSearch(query) {
       const q = String(query || "").trim();
       if (!q) return;
+
       this.query = q;
       if (this.elInput) this.elInput.value = q;
       this.recents = this.storage.addRecentSearch(q);
@@ -153,9 +217,12 @@
       this.items = [];
       this.hasMore = false;
       this.loading = true;
-      this.focusIndex = -1;
-      this.render();
-      this.updateSoftkeys();
+      this.tabFocusIndex = 0;
+      this.pageFocusIndex = -1;
+
+      // The fullscreen page is only for entering the query; the results show
+      // in the Search tab under the bar that keeps the query visible.
+      this.app.backToMain();
 
       const region = this.storage.getRegion();
       this.api
@@ -165,12 +232,12 @@
           this.loading = false;
           this.items = result.items;
           this.hasMore = Boolean(result.hasMore);
-          this.render();
+          this.renderTab();
         })
         .catch((err) => {
           if (q !== this.query) return;
           this.loading = false;
-          this.render();
+          this.renderTab();
           this.app.dialog.openAlert(
             this.api.friendlyMessage(err),
             "Search Failed"
@@ -180,26 +247,25 @@
 
     runSearchFromInput() {
       const q = this.elInput ? this.elInput.value.trim() : "";
-      if (this.elInput) this.elInput.blur();
       if (q) this.runSearch(q);
-      this.updateSoftkeys();
     }
 
-    clearResults() {
+    clearSearch() {
+      this.query = "";
       this.items = [];
       this.hasMore = false;
       this.page = 1;
       this.loading = false;
-      this.query = "";
-      this.focusIndex = -1;
-      this.render();
-      this.updateSoftkeys();
+      this.tabFocusIndex = 0;
+      if (this.elInput) this.elInput.value = "";
+      this.renderTab();
+      this.renderPage();
     }
 
     loadMore() {
       if (!this.query || this.loading || !this.hasMore) return;
       this.loading = true;
-      this.render();
+      this.renderTab();
       const page = this.page + 1;
       const region = this.storage.getRegion();
       const q = this.query;
@@ -211,12 +277,12 @@
           this.page = page;
           this.items = this.items.concat(result.items);
           this.hasMore = Boolean(result.hasMore);
-          this.render();
+          this.renderTab();
         })
         .catch((err) => {
           if (q !== this.query) return;
           this.loading = false;
-          this.render();
+          this.renderTab();
           this.app.dialog.openAlert(
             this.api.friendlyMessage(err),
             "Search Failed"
@@ -225,55 +291,56 @@
     }
 
     focusInput() {
-      if (!this.elInput) return;
-      this.focusIndex = -1;
-      this.ui.applyFocus(this.elList, -1);
-      this.elInput.focus();
+      this.pageFocusIndex = -1;
+      this.applyPageFocus();
+      if (this.elInput) this.elInput.focus();
       this.updateSoftkeys();
     }
 
-    rowCount() {
-      return this.ui.rowCount(this.elList);
-    }
-
-    moveFocus(delta) {
-      const total = this.rowCount();
+    focusPageEdge(direction) {
+      const total = this.ui.rowCount(this.elList);
       if (total === 0) {
-        this.focusIndex = -1;
-        return;
-      }
-      if (this.focusIndex === -1) {
-        this.focusIndex = delta > 0 ? 0 : total - 1;
-      } else {
-        this.focusIndex = (this.focusIndex + delta + total) % total;
-      }
-      this.ui.applyFocus(this.elList, this.focusIndex);
-      this.updateSoftkeys();
-    }
-
-    select() {
-      if (this.loading) return;
-
-      const total = this.rowCount();
-      if (total === 0 || this.focusIndex === -1) {
         this.focusInput();
         return;
       }
+      this.pageFocusIndex = direction > 0 ? 0 : total - 1;
+      this.applyPageFocus();
+      this.updateSoftkeys();
+    }
 
-      if (!this.query) {
-        const recent = this.recents[this.focusIndex];
-        if (recent) this.runSearch(recent);
+    moveTabFocus(delta) {
+      const total = 1 + this.ui.rowCount(this.elTabList);
+      this.tabFocusIndex = (this.tabFocusIndex + delta + total) % total;
+      this.applyTabFocus();
+    }
+
+    movePageFocus(delta) {
+      const total = this.ui.rowCount(this.elList);
+      const positions = total + 1;
+      let position = this.pageFocusIndex + 1;
+      position = (position + delta + positions) % positions;
+      if (position === 0) {
+        this.focusInput();
         return;
       }
+      this.pageFocusIndex = position - 1;
+      this.applyPageFocus();
+      this.updateSoftkeys();
+    }
 
-      if (this.hasMore && this.focusIndex === this.items.length) {
+    selectTab() {
+      if (this.tabFocusIndex === 0) {
+        this.app.openSearch();
+        return;
+      }
+      if (this.loading) return;
+      const index = this.tabFocusIndex - 1;
+      if (this.hasMore && index === this.items.length) {
         this.loadMore();
         return;
       }
-
-      const item = this.items[this.focusIndex];
+      const item = this.items[index];
       if (!item) return;
-
       if (item.type === "channel") {
         this.app.openChannelVideos({
           channelId: item.channelId,
@@ -285,51 +352,94 @@
       }
     }
 
+    selectPage() {
+      if (this.pageFocusIndex < 0) {
+        this.focusInput();
+        return;
+      }
+      const recent = this.recents[this.pageFocusIndex];
+      if (recent) this.runSearch(recent);
+    }
+
+    clearRecents() {
+      if (this.recents.length === 0) return;
+      this.storage.clearRecentSearches();
+      this.recents = [];
+      this.pageFocusIndex = -1;
+      this.renderPage();
+      this.focusInput();
+      this.app.showToast("Recent searches cleared.");
+    }
+
     jumpToDigit(digit) {
-      const total = this.rowCount();
+      if (this.app.currentScreen === "main") {
+        const total = 1 + this.ui.rowCount(this.elTabList);
+        this.tabFocusIndex = this.ui.jumpIndexForDigit(digit, total);
+        this.applyTabFocus();
+        return;
+      }
+      if (this.app.currentScreen !== "search") return;
+      const total = this.ui.rowCount(this.elList);
       if (total === 0) return;
-      this.focusIndex = this.ui.jumpIndexForDigit(digit, total);
-      this.ui.applyFocus(this.elList, this.focusIndex);
+      this.pageFocusIndex = this.ui.jumpIndexForDigit(digit, total);
+      this.applyPageFocus();
+      this.updateSoftkeys();
     }
 
     cycleType() {
       const index = TYPES.indexOf(this.type);
       this.type = TYPES[(index + 1) % TYPES.length];
       this.updateTypeBadge();
-      if (this.query) {
-        this.runSearch(this.query);
-        return;
-      }
-      this.render();
       this.updateSoftkeys();
     }
 
-    handleSoftLeft() {
-      if (this.showingRecents()) {
-        this.storage.clearRecentSearches();
-        this.recents = [];
-        this.focusIndex = -1;
-        this.render();
-        this.updateSoftkeys();
-        this.app.showToast("Recent searches cleared.");
-        return true;
-      }
-      this.cycleType();
-      return true;
-    }
-
     handleKeyDown(event) {
+      if (this.app.currentScreen === "main") {
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          this.moveTabFocus(-1);
+          return true;
+        }
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          this.moveTabFocus(1);
+          return true;
+        }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          this.selectTab();
+          return true;
+        }
+        if (event.key === "Backspace" || event.key === "Escape") {
+          if (this.query || this.items.length > 0 || this.loading) {
+            event.preventDefault();
+            this.clearSearch();
+            return true;
+          }
+          return false;
+        }
+        return false;
+      }
+
       if (this.isInputFocused()) {
         if (event.key === "Enter") {
           event.preventDefault();
           this.runSearchFromInput();
+        } else if (event.key === "SoftLeft") {
+          event.preventDefault();
+          this.cycleType();
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          this.elInput.blur();
+          this.focusPageEdge(1);
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          this.elInput.blur();
+          this.focusPageEdge(-1);
         } else if (
           event.key === "Backspace" ||
           event.key === "Escape" ||
-          event.key === "ArrowUp" ||
-          event.key === "ArrowDown" ||
-          event.key === "SoftRight" ||
-          event.key === "SoftLeft"
+          event.key === "SoftRight"
         ) {
           event.preventDefault();
           this.elInput.blur();
@@ -341,20 +451,21 @@
 
       if (event.key === "ArrowUp") {
         event.preventDefault();
-        this.moveFocus(-1);
+        this.movePageFocus(-1);
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
-        this.moveFocus(1);
+        this.movePageFocus(1);
       } else if (event.key === "Enter") {
         event.preventDefault();
-        this.select();
+        this.selectPage();
+      } else if (event.key === "SoftLeft") {
+        event.preventDefault();
+        this.clearRecents();
       } else if (event.key === "Backspace" || event.key === "Escape") {
-        if (this.items.length > 0 || this.query) {
-          event.preventDefault();
-          this.clearResults();
-          return true;
-        }
         return false;
+      } else if (/^[0-9]$/.test(event.key)) {
+        event.preventDefault();
+        this.jumpToDigit(event.key);
       } else {
         return false;
       }
@@ -362,5 +473,5 @@
     }
   }
 
-  global.KaiTubeSearchView = KaiTubeSearchView;
+  global.AynSearchView = AynSearchView;
 })(window);

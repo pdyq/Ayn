@@ -1,12 +1,12 @@
 (function (global) {
   "use strict";
 
-  class KaiTubeHistoryView {
+  class AynHistoryView {
     constructor(app) {
       this.app = app;
-      this.storage = global.KaiTubeStorage;
-      this.api = global.KaiTubeApi;
-      this.ui = global.KaiTubeListUi;
+      this.storage = global.AynStorage;
+      this.api = global.AynApi;
+      this.ui = global.AynListUi;
 
       this.elList = document.getElementById("history-list");
       this.items = [];
@@ -40,8 +40,8 @@
     }
 
     updateSoftkeys() {
-      const left = this.items.length > 0 ? (this.editing ? "Done" : "Edit") : "";
-      const right = this.editing ? "Remove" : "Settings";
+      const left = this.items.length > 0 ? (this.editing ? "Remove" : "Edit") : "";
+      const right = this.editing ? "Done" : "Settings";
       this.app.softkeys.set(left, "SELECT", right);
     }
 
@@ -86,7 +86,7 @@
         };
         const badgeText =
           entry.positionSec > 0
-            ? global.KaiTubeApi.formatDuration(entry.positionSec)
+            ? global.AynApi.formatDuration(entry.positionSec)
             : "";
         this.elList.appendChild(
           this.ui.buildVideoRow(item, { badgeText, hideChannel: !entry.author })
@@ -171,19 +171,22 @@
 
     handleSoftLeft() {
       if (this.items.length === 0) return true;
-      this.editing = !this.editing;
+      if (this.editing) {
+        this.removeFocused();
+        return true;
+      }
+      this.editing = true;
       this.focusIndex = Math.min(this.focusIndex, this.rowTotal() - 1);
       this.render();
       this.updateSoftkeys();
-      if (this.editing) {
-        this.app.showToast("Edit mode: OK or Right removes.");
-      }
       return true;
     }
 
     handleSoftRight() {
       if (!this.editing) return false;
-      this.removeFocused();
+      this.editing = false;
+      this.render();
+      this.updateSoftkeys();
       return true;
     }
 
@@ -197,6 +200,12 @@
       } else if (event.key === "Enter") {
         event.preventDefault();
         this.select();
+      } else if (event.key === "Backspace" || event.key === "Escape") {
+        if (!this.editing) return false;
+        event.preventDefault();
+        this.editing = false;
+        this.render();
+        this.updateSoftkeys();
       } else {
         return false;
       }
@@ -204,5 +213,5 @@
     }
   }
 
-  global.KaiTubeHistoryView = KaiTubeHistoryView;
+  global.AynHistoryView = AynHistoryView;
 })(window);

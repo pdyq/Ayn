@@ -1,12 +1,12 @@
 (function (global) {
   "use strict";
 
-  class KaiTubeChannelView {
+  class AynChannelView {
     constructor(app) {
       this.app = app;
-      this.storage = global.KaiTubeStorage;
-      this.api = global.KaiTubeApi;
-      this.ui = global.KaiTubeListUi;
+      this.storage = global.AynStorage;
+      this.api = global.AynApi;
+      this.ui = global.AynListUi;
 
       this.elList = document.getElementById("channel-list");
       this.elTitle = document.getElementById("channel-header-title");
@@ -186,5 +186,5 @@
     }
   }
 
-  global.KaiTubeChannelView = KaiTubeChannelView;
+  global.AynChannelView = AynChannelView;
 })(window);

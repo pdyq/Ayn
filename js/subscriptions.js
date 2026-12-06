@@ -1,12 +1,12 @@
 (function (global) {
   "use strict";
 
-  class KaiTubeSubscriptions {
+  class AynSubscriptions {
     constructor(app) {
       this.app = app;
-      this.storage = global.KaiTubeStorage;
-      this.api = global.KaiTubeApi;
-      this.ui = global.KaiTubeListUi;
+      this.storage = global.AynStorage;
+      this.api = global.AynApi;
+      this.ui = global.AynListUi;
 
       this.elList = document.getElementById("subs-list");
       this.focusIndex = 0;
@@ -30,8 +30,8 @@
 
     updateSoftkeys() {
       const subs = this.storage.getSubs();
-      const left = subs.length > 0 ? (this.editing ? "Done" : "Edit") : "";
-      const right = this.editing ? "Remove" : "Settings";
+      const left = subs.length > 0 ? (this.editing ? "Remove" : "Edit") : "";
+      const right = this.editing ? "Done" : "Settings";
       this.app.softkeys.set(left, "SELECT", right);
     }
 
@@ -125,9 +125,6 @@
       }
       this.render();
       this.updateSoftkeys();
-      if (this.editing) {
-        this.app.showToast("Edit mode: up/down to reorder");
-      }
     }
 
     removeFocused() {
@@ -174,13 +171,17 @@
     }
 
     handleSoftLeft() {
-      this.toggleEdit();
+      if (this.editing) {
+        this.removeFocused();
+      } else {
+        this.toggleEdit();
+      }
       return true;
     }
 
     handleSoftRight() {
       if (!this.editing) return false;
-      this.removeFocused();
+      this.toggleEdit();
       return true;
     }
 
@@ -196,6 +197,10 @@
       } else if (event.key === "Enter") {
         event.preventDefault();
         this.select();
+      } else if (event.key === "Backspace" || event.key === "Escape") {
+        if (!this.editing) return false;
+        event.preventDefault();
+        this.toggleEdit();
       } else {
         return false;
       }
@@ -203,5 +208,5 @@
     }
   }
 
-  global.KaiTubeSubscriptions = KaiTubeSubscriptions;
+  global.AynSubscriptions = AynSubscriptions;
 })(window);

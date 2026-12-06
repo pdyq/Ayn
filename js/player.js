@@ -18,10 +18,10 @@
   // Audio itags in preference order: 140 m4a, 139 m4a, 251 opus, 250, 249.
   const AUDIO_ITAG_ORDER = Object.freeze([140, 139, 251, 250, 249]);
 
-  class KaiTubePlayer {
+  class AynPlayer {
     constructor(app) {
       this.app = app;
-      this.storage = global.KaiTubeStorage;
+      this.storage = global.AynStorage;
 
       this.elVideo = document.getElementById("player-video");
       this.elAudio = document.getElementById("player-audio");
@@ -42,7 +42,7 @@
       this.elProgressDot = document.getElementById("player-progress-dot");
       this.elTimeRow = document.getElementById("player-time-row");
 
-      this.api = global.KaiTubeApi;
+      this.api = global.AynApi;
 
       this.details = null;
       this.mode = "video";
@@ -84,7 +84,7 @@
 
       const viewParts = [];
       if (data.viewCount > 0) {
-        viewParts.push(`${global.KaiTubeApi.formatCount(data.viewCount)} views`);
+        viewParts.push(`${global.AynApi.formatCount(data.viewCount)} views`);
       }
       if (data.publishedText) viewParts.push(data.publishedText);
       if (this.elViews) this.elViews.textContent = viewParts.join(" \u2022 ");
@@ -152,6 +152,18 @@
       } catch (_err) {
         // Ignore
       }
+    }
+
+    stepSpeed(delta) {
+      const speeds = this.storage.SPEEDS || ["1"];
+      const stored = String(this.storage.getSpeed());
+      let index = speeds.indexOf(stored);
+      if (index === -1) index = Math.max(0, speeds.indexOf("1"));
+      const next = Math.max(0, Math.min(speeds.length - 1, index + delta));
+      const value = speeds[next];
+      if (value !== stored) this.storage.setSpeed(value);
+      this.applyPlaybackRate();
+      this.app.showToast(`Speed: ${value}x`);
     }
 
     bindMediaEvents(mediaEl) {
@@ -635,12 +647,12 @@
 
     updateProgressUi() {
       if (this.elElapsed) {
-        this.elElapsed.textContent = global.KaiTubeApi.formatDuration(
+        this.elElapsed.textContent = global.AynApi.formatDuration(
           this.currentSec
         );
       }
       if (this.elDuration) {
-        this.elDuration.textContent = global.KaiTubeApi.formatDuration(
+        this.elDuration.textContent = global.AynApi.formatDuration(
           this.durationSec
         );
       }
@@ -713,18 +725,26 @@
     }
 
     handleKeyDown(event) {
+      const flip = this.fullscreen && this.storage.getFlipFullscreen();
       if (event.key === "Enter") {
         event.preventDefault();
         this.togglePlay();
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
-        this.seekBy(-SEEK_STEP_SEC);
+        if (flip) this.stepSpeed(-1);
+        else this.seekBy(-SEEK_STEP_SEC);
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        this.seekBy(SEEK_STEP_SEC);
-      } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-        // No brightness API is exposed to KaiOS hosted apps.
+        if (flip) this.stepSpeed(1);
+        else this.seekBy(SEEK_STEP_SEC);
+      } else if (event.key === "ArrowUp") {
         event.preventDefault();
+        if (flip) this.seekBy(-SEEK_STEP_SEC);
+        else this.stepSpeed(1);
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (flip) this.seekBy(SEEK_STEP_SEC);
+        else this.stepSpeed(-1);
       } else if (event.key === "SoftLeft") {
         event.preventDefault();
         this.toggleAudioOnly();
@@ -746,5 +766,5 @@
     }
   }
 
-  global.KaiTubePlayer = KaiTubePlayer;
+  global.AynPlayer = AynPlayer;
 })(window);

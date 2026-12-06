@@ -3,4 +3,4 @@
 	url = https://github.com/pdyq/pdyq-kaios-ui.git
 [submodule "bridge"]
 	path = bridge
-	url = https://github.com/pdyq/kaitube-bridge.git
+	url = https://github.com/pdyq/ayn-bridge.git

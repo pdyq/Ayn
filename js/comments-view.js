@@ -1,13 +1,13 @@
 (function (global) {
   "use strict";
 
-  class KaiTubeCommentsView {
+  class AynCommentsView {
     constructor(app) {
       this.app = app;
-      this.api = global.KaiTubeApi;
-      this.ui = global.KaiTubeListUi;
+      this.api = global.AynApi;
+      this.ui = global.AynListUi;
 
-      this.elTitle = document.getElementById("comments-header-title");
+      this.elTitle = document.getElementById("watch-header-title");
       this.elList = document.getElementById("comments-list");
 
       this.videoId = "";
@@ -33,6 +33,26 @@
         }
         this.abortController = null;
       }
+    }
+
+    isActivePage() {
+      return (
+        this.app.currentScreen === "watch" &&
+        this.app.watchView &&
+        this.app.watchView.page === "comments"
+      );
+    }
+
+    showPage(videoId) {
+      const id = String(videoId || "").trim();
+      if (!id) return;
+      if (this.videoId === id) {
+        this.applyTitle();
+        this.render();
+        this.updateSoftkeys();
+        return;
+      }
+      this.open(id);
     }
 
     open(videoId) {
@@ -81,6 +101,7 @@
           this.continuation = result.continuation || "";
           this.base = result.base || "";
           this.commentCount = result.commentCount || 0;
+          this.applyTitle();
           this.render();
           this.updateSoftkeys();
         })
@@ -154,8 +175,9 @@
 
     applyTitle() {
       if (!this.elTitle) return;
+      if (!this.isActivePage()) return;
       if (this.commentCount > 0) {
-        this.elTitle.textContent = `Comments (${global.KaiTubeApi.formatCount(
+        this.elTitle.textContent = `Comments (${global.AynApi.formatCount(
           this.commentCount
         )})`;
       } else {
@@ -164,7 +186,7 @@
     }
 
     updateSoftkeys() {
-      if (this.app.currentScreen !== "comments") return;
+      if (!this.isActivePage()) return;
       const left = this.sort === "top" ? "Newest" : "Top";
       this.app.softkeys.set(left, "SELECT", "");
     }
@@ -290,7 +312,7 @@
       } else if (event.key === "Backspace" || event.key === "Escape") {
         event.preventDefault();
         this.abortPending();
-        this.app.closeComments();
+        this.app.watchView.showVideoPage();
       } else if (/^[0-9]$/.test(event.key)) {
         event.preventDefault();
         this.jumpToDigit(event.key);
@@ -301,5 +323,5 @@
     }
   }
 
-  global.KaiTubeCommentsView = KaiTubeCommentsView;
+  global.AynCommentsView = AynCommentsView;
 })(window);

@@ -1,7 +1,7 @@
 (function (global) {
   "use strict";
 
-  class KaiTubeSoftkeys {
+  class AynSoftkeys {
     constructor() {
       this.elLeft = document.getElementById("left");
       this.elCenter = document.getElementById("center");
@@ -27,5 +27,5 @@
     }
   }
 
-  global.KaiTubeSoftkeys = KaiTubeSoftkeys;
+  global.AynSoftkeys = AynSoftkeys;
 })(window);
