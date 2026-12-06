@@ -137,8 +137,8 @@
 
 .player-stage {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 110px;
+  flex: 0 0 auto;
+  aspect-ratio: 16 / 9;
   background: #000000;
   display: flex;
   align-items: center;
@@ -170,7 +170,10 @@
 }
 
 .player-meta {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   padding: 8px 10px 6px;
   background: var(--kai-surface);
 }
@@ -198,7 +201,7 @@
 }
 
 .player-creator-row {
-  margin-top: 6px;
+  margin-top: auto;
 }
 
 .player-creator-row .kt-creator-avatar {
@@ -311,4 +314,5 @@
   flex: 1 1 auto;
   width: 100%;
   height: auto;
+  aspect-ratio: auto;
 }
