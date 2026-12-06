@@ -12,7 +12,7 @@ python3 scripts/generate_icons.py
 ```
 
 The design is a YouTube-style rounded-rectangle play button: a white triangle
-on a dark-purple body inside a bright-purple award frame, with a tiny gold
-ribbon tab peeking out under the lower-right edge. It follows the KaiOS
-launcher icon guide: flat 2D, solid fills, no gradients or textures, artwork
-inside the launcher safe area.
+on a dark-purple body inside a bright-purple award frame, with a thin gold pull
+tab and dark-amber grip bar peeking out under the lower-right edge. It follows
+the KaiOS launcher icon guide: flat 2D, solid fills, no gradients or textures,
+artwork inside the launcher safe area.

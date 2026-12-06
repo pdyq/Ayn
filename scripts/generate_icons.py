@@ -3,8 +3,9 @@ Generate pure flat-2D KaiOS launcher icons for KaiTube.
 
 Motif: the YouTube play button — a wide rounded rectangle with a white play
 triangle — using the same purple pair as the sister KaiSalah/KaiMushaf icons:
-a bright-purple award frame around a darker-purple body. A tiny gold ribbon
-tab peeks out from under the lower-right edge, matching their gold accents.
+a bright-purple award frame around a darker-purple body. A thin gold pull tab
+with a dark-amber grip bar peeks out under the lower-right edge, matching
+their gold accents.
 
 The design follows the KaiOS launcher guide: 56x56 baseline, 112x112 large,
 flat solid fills, no gradients or textures, and artwork kept inside the
@@ -43,9 +44,10 @@ COLOR_FRAME: str = "#6219d6"
 COLOR_BODY: str = "#4a10a8"
 COLOR_PLAY: str = "#ffffff"
 COLOR_ACCENT: str = "#f59e0b"
+COLOR_ACCENT_DARK: str = "#d97706"
 
 BUTTON_LEFT: int = 166
-BUTTON_TOP: int = 260
+BUTTON_TOP: int = 232
 BUTTON_WIDTH: int = 692
 BUTTON_HEIGHT: int = 460
 BUTTON_RADIUS: int = 128
@@ -54,31 +56,22 @@ INNER_INSET: int = 42
 INNER_RADIUS: int = 86
 
 TRIANGLE_POINTS: list[tuple[int, int]] = [
-    (438, 385),
-    (438, 595),
-    (613, 490),
+    (438, 357),
+    (438, 567),
+    (613, 462),
 ]
 
-# Tiny notched ribbon tab peeking out under the lower-right edge.
-TAB_X: int = 742
-TAB_TOP: int = 690
-TAB_WIDTH: int = 88
-TAB_BOTTOM: int = 786
-TAB_NOTCH: int = 18
+# Thin gold pull tab with a flat bottom edge, under the lower-right body.
+TAB_CX: int = 640
+TAB_WIDTH: int = 44
+TAB_TOP: int = 652
+TAB_BOTTOM: int = 772
 
-
-def build_tab_path() -> str:
-    """Return the closed SVG path for the notched ribbon tab."""
-    right = TAB_X + TAB_WIDTH
-    mid_x = TAB_X + TAB_WIDTH / 2
-    notch_tip_y = TAB_BOTTOM - TAB_NOTCH
-    return (
-        f"M {TAB_X} {TAB_TOP} "
-        f"L {right} {TAB_TOP} "
-        f"L {right} {TAB_BOTTOM} "
-        f"L {mid_x:g} {notch_tip_y} "
-        f"L {TAB_X} {TAB_BOTTOM} Z"
-    )
+# Dark-amber grip bar capping the pull tab.
+BAR_WIDTH: int = 140
+BAR_HEIGHT: int = 36
+BAR_TOP: int = 756
+BAR_RADIUS: int = 14
 
 
 def build_master_svg() -> str:
@@ -88,12 +81,20 @@ def build_master_svg() -> str:
     inner_top = BUTTON_TOP + INNER_INSET
     inner_width = BUTTON_WIDTH - INNER_INSET * 2
     inner_height = BUTTON_HEIGHT - INNER_INSET * 2
+    tab_left = TAB_CX - TAB_WIDTH // 2
+    bar_left = TAB_CX - BAR_WIDTH // 2
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg"
      width="{MASTER_SIZE}"
      height="{MASTER_SIZE}"
      viewBox="0 0 {MASTER_SIZE} {MASTER_SIZE}">
-  <path d="{build_tab_path()}" fill="{COLOR_ACCENT}" />
+  <rect x="{tab_left}" y="{TAB_TOP}"
+        width="{TAB_WIDTH}" height="{TAB_BOTTOM - TAB_TOP}"
+        fill="{COLOR_ACCENT}" />
+  <rect x="{bar_left}" y="{BAR_TOP}"
+        width="{BAR_WIDTH}" height="{BAR_HEIGHT}"
+        rx="{BAR_RADIUS}" ry="{BAR_RADIUS}"
+        fill="{COLOR_ACCENT_DARK}" />
   <rect x="{BUTTON_LEFT}" y="{BUTTON_TOP}"
         width="{BUTTON_WIDTH}" height="{BUTTON_HEIGHT}"
         rx="{BUTTON_RADIUS}" ry="{BUTTON_RADIUS}"
@@ -114,18 +115,27 @@ def rasterize_master(size: int = MASTER_SIZE) -> Image.Image:
     img = Image.new("RGBA", (scale, scale), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    right = TAB_X + TAB_WIDTH
-    mid_x = TAB_X + TAB_WIDTH / 2
-    tab_notch_y = TAB_BOTTOM - TAB_NOTCH
-    draw.polygon(
+    tab_left = TAB_CX - TAB_WIDTH // 2
+    draw.rectangle(
         [
-            (round(TAB_X * s), round(TAB_TOP * s)),
-            (round(right * s), round(TAB_TOP * s)),
-            (round(right * s), round(TAB_BOTTOM * s)),
-            (round(mid_x * s), round(tab_notch_y * s)),
-            (round(TAB_X * s), round(TAB_BOTTOM * s)),
+            round(tab_left * s),
+            round(TAB_TOP * s),
+            round((tab_left + TAB_WIDTH) * s),
+            round(TAB_BOTTOM * s),
         ],
         fill=COLOR_ACCENT,
+    )
+
+    bar_left = TAB_CX - BAR_WIDTH // 2
+    draw.rounded_rectangle(
+        [
+            round(bar_left * s),
+            round(BAR_TOP * s),
+            round((bar_left + BAR_WIDTH) * s),
+            round((BAR_TOP + BAR_HEIGHT) * s),
+        ],
+        radius=round(BAR_RADIUS * s),
+        fill=COLOR_ACCENT_DARK,
     )
 
     draw.rounded_rectangle(

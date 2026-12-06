@@ -91,7 +91,7 @@ Packaging and signing scripts are kept under `local/`; the release ZIP is the su
 
 ## Design assets
 
-Launcher icons are generated from one flat-2D master design (rounded play button, purple award frame, tiny gold tab):
+Launcher icons are generated from one flat-2D master design (rounded play button, purple award frame, gold pull tab):
 
 ```sh
 python3 scripts/generate_icons.py
