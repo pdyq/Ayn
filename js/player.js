@@ -29,11 +29,20 @@
       this.elArtImg = document.getElementById("player-art-img");
       this.elModeBadge = document.getElementById("player-mode-badge");
       this.elTitle = document.getElementById("player-title");
-      this.elChannel = document.getElementById("player-channel");
+      this.elViews = document.getElementById("player-views");
+      this.elAvatar = document.getElementById("player-avatar");
+      this.elAvatarPlaceholder = document.getElementById(
+        "player-avatar-placeholder"
+      );
+      this.elAuthor = document.getElementById("player-author");
+      this.elSubs = document.getElementById("player-subs");
       this.elElapsed = document.getElementById("player-time-elapsed");
       this.elDuration = document.getElementById("player-time-duration");
       this.elProgressFill = document.getElementById("player-progress-fill");
+      this.elProgressDot = document.getElementById("player-progress-dot");
       this.elTimeRow = document.getElementById("player-time-row");
+
+      this.api = global.KaiTubeApi;
 
       this.details = null;
       this.mode = "video";
@@ -67,6 +76,51 @@
     updateProgressVisibility() {
       if (!this.elTimeRow) return;
       this.elTimeRow.hidden = this.playing;
+    }
+
+    renderMeta(details) {
+      const data = details || {};
+      if (this.elTitle) this.elTitle.textContent = data.title || "";
+
+      const viewParts = [];
+      if (data.viewCount > 0) {
+        viewParts.push(`${global.KaiTubeApi.formatCount(data.viewCount)} views`);
+      }
+      if (data.publishedText) viewParts.push(data.publishedText);
+      if (this.elViews) this.elViews.textContent = viewParts.join(" \u2022 ");
+
+      if (this.elAuthor) this.elAuthor.textContent = data.author || "";
+      if (this.elSubs) this.elSubs.textContent = data.subCountText || "";
+      if (this.elAvatar) {
+        if (data.authorThumb) {
+          this.elAvatar.src = data.authorThumb;
+          this.elAvatar.hidden = false;
+        } else {
+          this.elAvatar.removeAttribute("src");
+          this.elAvatar.hidden = true;
+        }
+      }
+      if (this.elAvatarPlaceholder) {
+        this.elAvatarPlaceholder.hidden = Boolean(data.authorThumb);
+      }
+    }
+
+    maybeBackfillProfile(details) {
+      if (!details || !details.authorId) return;
+      if (details.authorThumb && details.subCountText) return;
+      this.api
+        .getChannelInfo(details.authorId)
+        .then((info) => {
+          if (!this.details || this.details.videoId !== details.videoId) return;
+          if (!details.authorThumb && info.thumb) {
+            details.authorThumb = info.thumb;
+          }
+          if (!details.subCountText && info.subCountText) {
+            details.subCountText = info.subCountText;
+          }
+          this.renderMeta(details);
+        })
+        .catch(() => {});
     }
 
     bindLifecycle() {
@@ -243,8 +297,8 @@
       this.durationSec = details.lengthSeconds || 0;
       this.pendingSeekSec = Math.max(0, Number(options.resumeSec) || 0);
 
-      if (this.elTitle) this.elTitle.textContent = details.title || "";
-      if (this.elChannel) this.elChannel.textContent = details.author || "";
+      this.renderMeta(details);
+      this.maybeBackfillProfile(details);
 
       const quality = this.storage.getQuality();
       const videoFormat =
@@ -577,15 +631,18 @@
           this.durationSec
         );
       }
+      const percent =
+        this.durationSec > 0
+          ? Math.max(
+              0,
+              Math.min(100, (this.currentSec / this.durationSec) * 100)
+            )
+          : 0;
       if (this.elProgressFill) {
-        const percent =
-          this.durationSec > 0
-            ? Math.max(
-                0,
-                Math.min(100, (this.currentSec / this.durationSec) * 100)
-              )
-            : 0;
         this.elProgressFill.style.width = `${percent.toFixed(1)}%`;
+      }
+      if (this.elProgressDot) {
+        this.elProgressDot.style.left = `${percent.toFixed(1)}%`;
       }
     }
 
