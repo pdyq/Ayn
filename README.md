@@ -22,7 +22,7 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 
 ## Install
 
-The GitHub release provides an **unsigned** `KaiTube.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
+The GitHub release provides an **unsigned** `KaiTube-1.0.0.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
 
 This project is not affiliated with KaiOS Technologies, YouTube, Invidious, or any instance operator.
 
