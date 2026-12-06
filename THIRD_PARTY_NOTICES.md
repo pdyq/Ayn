@@ -6,14 +6,14 @@ KaiTube is an independent YouTube client for KaiOS. The MIT license in `LICENSE`
 
 ## Content and network services
 
-- KaiTube fetches video metadata and streams at runtime from public [Invidious](https://invidious.io) instances. The default instance list is editable in `js/instances.js` and overridable in Settings.
+- KaiTube fetches video metadata and streams at runtime from a [KaiTube bridge](https://github.com/pdyq/kaitube-bridge) or from a public [Invidious](https://invidious.io) instance. No Invidious instance is preset; you enter your own in Settings.
 - No YouTube content, metadata dataset, or media is bundled or relicensed by KaiTube.
-- Individual instances may be slow, rate-limited, or offline at any time. KaiTube rotates across instances automatically.
+- The bridge and any individual instance may be slow, rate-limited, or offline at any time. KaiTube falls back between the bridge and your configured instance.
 
 ## UI kit
 
 - `pdyq-kaios-ui`: `https://github.com/pdyq/pdyq-kaios-ui` (MIT)
-- The kit is included as a git submodule pinned at v1.1.0.
+- The kit is included as a git submodule pinned at v1.1.3.
 
 ## KaiTube bridge (optional, server-side)
 

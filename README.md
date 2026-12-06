@@ -2,7 +2,7 @@
 
 <img src="icons/icon-1024.png" width="128" height="128" alt="KaiTube logo">
 
-A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, and pick up where you left off — through public Invidious instances, with no account and no self-hosted server.
+A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, and pick up where you left off — through an optional self-hosted bridge or a public Invidious instance, with no account.
 
 > **Ethical disclosure:** KaiTube is completely vibe-coded with AI assistance. Review the source, behavior, and third-party licensing before relying on it for production use.
 
@@ -45,7 +45,7 @@ D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists; 0–9 j
 
 - KaiTube speaks to the [Invidious](https://invidious.io) JSON API (`/api/v1/*`) at runtime. No YouTube content is bundled.
 - Settings → Mode selects the primary backend:
-  - **Bridge (Recommended)** — talks to a [KaiTube bridge](https://github.com/pdyq/kaitube-bridge). **Endpoints** offers the Default public deployment (`https://mac.taildfe6c0.ts.net`, a self-hosted, residential-hosted bridge) or a Custom URL (advanced). Bridge failures are reported clearly and can fall back to Invidious when an instance is configured.
+  - **Bridge (Recommended)** — talks to a [KaiTube bridge](https://github.com/pdyq/kaitube-bridge). **Endpoints** offers the Default public deployment (`https://mac.taildfe6c0.ts.net`, a self-hosted, residential-hosted bridge with best-effort availability) or a Custom URL (advanced). Bridge failures are reported clearly and can fall back to Invidious when an instance is configured.
   - **Invidious** — talks only to an Invidious instance you enter in Settings. No instances are preset; the app never points at servers you do not own.
 - The app rotates across configured Invidious instances when more than one is available and reports unreachable ones.
 - Follow feeds are cached per channel for one hour, so a stale feed still renders offline.
@@ -74,7 +74,7 @@ D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists; 0–9 j
 - `icons/` — generated KaiOS launcher assets.
 - `scripts/` — flat-2D icon generator.
 - `bridge/` — the bridge backend, a pinned submodule of [`pdyq/kaitube-bridge`](https://github.com/pdyq/kaitube-bridge) (not packaged into the app). See its README for the deploy guide.
-- `vendor/kaios-ui/` — pinned `pdyq-kaios-ui` v1.1.0 submodule.
+- `vendor/kaios-ui/` — pinned `pdyq-kaios-ui` v1.1.3 submodule.
 
 ## Development
 
@@ -102,7 +102,7 @@ Outputs `icons/logo.svg`, `icons/icon-56.png`, `icons/icon-112.png`, and `icons/
 
 ## Credits and license
 
-- UI kit: [`pdyq-kaios-ui`](https://github.com/pdyq/pdyq-kaios-ui) (MIT), pinned at v1.1.0.
+- UI kit: [`pdyq-kaios-ui`](https://github.com/pdyq/pdyq-kaios-ui) (MIT), pinned at v1.1.3.
 - Content API: public [Invidious](https://invidious.io) instances.
 - See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for third-party terms.
 - App source: [`LICENSE`](LICENSE) (MIT).
