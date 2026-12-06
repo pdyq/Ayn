@@ -62,7 +62,7 @@ TRIANGLE_POINTS: list[tuple[int, int]] = [
 ]
 
 # Thin gold pull tab with a flat bottom edge, under the lower-right body.
-TAB_CX: int = 640
+TAB_CX: int = 668
 TAB_WIDTH: int = 34
 TAB_TOP: int = 664
 TAB_BOTTOM: int = 725
