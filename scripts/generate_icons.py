@@ -47,7 +47,7 @@ COLOR_ACCENT: str = "#f59e0b"
 COLOR_ACCENT_DARK: str = "#d97706"
 
 BUTTON_LEFT: int = 166
-BUTTON_TOP: int = 232
+BUTTON_TOP: int = 282
 BUTTON_WIDTH: int = 692
 BUTTON_HEIGHT: int = 460
 BUTTON_RADIUS: int = 128
@@ -55,23 +55,24 @@ BUTTON_RADIUS: int = 128
 INNER_INSET: int = 42
 INNER_RADIUS: int = 86
 
+# Equilateral-ratio play mark, centered on the white body (512, 512).
 TRIANGLE_POINTS: list[tuple[int, int]] = [
-    (438, 357),
-    (438, 567),
-    (613, 462),
+    (421, 407),
+    (421, 617),
+    (603, 512),
 ]
 
 # Thin gold pull tab with a flat bottom edge, under the lower-right body.
 TAB_CX: int = 668
 TAB_WIDTH: int = 34
-TAB_TOP: int = 664
-TAB_BOTTOM: int = 725
+TAB_TOP: int = 714
+TAB_BOTTOM: int = 775
 
 # Dark-amber grip bar capping the pull tab, just wider than the tab.
 # Visible heights run 2:3 (light tab : dark bar).
 BAR_WIDTH: int = 42
 BAR_HEIGHT: int = 27
-BAR_TOP: int = 710
+BAR_TOP: int = 760
 BAR_RADIUS: int = 11
 
 
