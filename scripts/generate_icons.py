@@ -68,10 +68,10 @@ TAB_TOP: int = 652
 TAB_BOTTOM: int = 772
 
 # Dark-amber grip bar capping the pull tab.
-BAR_WIDTH: int = 140
+BAR_WIDTH: int = 96
 BAR_HEIGHT: int = 36
 BAR_TOP: int = 756
-BAR_RADIUS: int = 14
+BAR_RADIUS: int = 12
 
 
 def build_master_svg() -> str:

@@ -6,9 +6,9 @@
   <rect x="618" y="652"
         width="44" height="120"
         fill="#f59e0b" />
-  <rect x="570" y="756"
-        width="140" height="36"
-        rx="14" ry="14"
+  <rect x="592" y="756"
+        width="96" height="36"
+        rx="12" ry="12"
         fill="#d97706" />
   <rect x="166" y="232"
         width="692" height="460"
