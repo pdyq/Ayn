@@ -231,7 +231,7 @@
       this.markRadios("start", "starttab", settings.startTab);
       this.markRadios("endpoints", "endpoint", settings.bridgeEndpoint);
       this.markRadios("quality", "quality", settings.quality);
-      this.markRadios("theme", "theme", theme);
+      this.markRadios("theme", "themeopt", theme);
       this.markRadios("accent", "accent", accent);
 
       this.setupNavigation();
@@ -374,7 +374,7 @@
       if (row.dataset.mode) return this.selectMode(row.dataset.mode);
       if (row.dataset.endpoint) return this.selectEndpoint(row.dataset.endpoint);
       if (row.dataset.quality) return this.selectQuality(row.dataset.quality);
-      if (row.dataset.theme) return this.selectTheme(row.dataset.theme);
+      if (row.dataset.themeopt) return this.selectTheme(row.dataset.themeopt);
       if (row.dataset.accent) return this.selectAccent(row.dataset.accent);
     }
 

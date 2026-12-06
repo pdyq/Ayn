@@ -63,15 +63,31 @@
   box-shadow: inset 0 0 0 1px var(--kai-accent);
 }
 
-/* Keep the radio/swatch controls close to the right edge with the chevron. */
+/* Let every settings row grow instead of clipping its label. */
+.settings-content .kai-list-row {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: var(--kai-row-height);
+}
+
+.settings-content .kt-input-row {
+  min-height: 72px;
+}
+
+.settings-content .kai-list-row-primary,
+.settings-content .kai-list-row-secondary {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Keep the radio control at the right edge; the swatch leads the row. */
 .kai-list-row .kai-radio-btn {
   margin-left: auto;
 }
 
-.kai-list-row .kai-accent-swatch {
-  margin-left: auto;
-}
-
-.kai-list-row .kai-accent-swatch + .kai-radio-btn {
+.kai-list-row .kai-accent-swatch + .kai-list-row-text + .kai-radio-btn {
   margin-left: 8px;
 }
