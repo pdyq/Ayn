@@ -120,23 +120,10 @@
       </header>
 
       <div id="settings-page-root" class="view settings-content">
-        <div id="srow-mode" class="kai-list-row" data-nav data-action="mode" role="button">
+        <div id="srow-start" class="kai-list-row" data-nav data-action="start" role="button">
           <div class="kai-list-row-text">
-            <div class="kai-list-row-primary">Mode</div>
-            <div class="kai-list-row-secondary" id="sval-mode">Bridge</div>
-          </div>
-          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
-        </div>
-        <div id="srow-test" class="kai-list-row" data-nav data-action="test" role="button">
-          <div class="kai-list-row-text">
-            <div class="kai-list-row-primary">Test connection...</div>
-          </div>
-          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
-        </div>
-        <div id="srow-quality" class="kai-list-row" data-nav data-action="quality" role="button">
-          <div class="kai-list-row-text">
-            <div class="kai-list-row-primary">Video Quality</div>
-            <div class="kai-list-row-secondary" id="sval-quality">360p</div>
+            <div class="kai-list-row-primary">Default Page</div>
+            <div class="kai-list-row-secondary" id="sval-start">Follow</div>
           </div>
           <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
         </div>
@@ -154,6 +141,40 @@
           </div>
           <span id="sval-accent-swatch" class="kai-accent-swatch" data-swatch="red" aria-hidden="true"></span>
           <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+        </div>
+        <div id="srow-quality" class="kai-list-row" data-nav data-action="quality" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Video Quality</div>
+            <div class="kai-list-row-secondary" id="sval-quality">360p</div>
+          </div>
+          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+        </div>
+        <div id="srow-mode" class="kai-list-row" data-nav data-action="mode" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Mode</div>
+            <div class="kai-list-row-secondary" id="sval-mode">Bridge</div>
+          </div>
+          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+        </div>
+        <div id="srow-test" class="kai-list-row" data-nav data-action="test" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Test Connection</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="settings-page-start" class="view settings-content" hidden>
+        <div class="kai-list-row" data-nav data-starttab="subscriptions" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Follow</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-starttab="search" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Search</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-starttab="history" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">History</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
         </div>
       </div>
 

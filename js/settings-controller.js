@@ -10,6 +10,11 @@
   const THEME_LABELS = Object.freeze({ light: "Light", dark: "Dark" });
   const MODE_LABELS = Object.freeze({ bridge: "Bridge", invidious: "Invidious" });
   const ENDPOINT_LABELS = Object.freeze({ default: "Default", custom: "Custom" });
+  const START_LABELS = Object.freeze({
+    subscriptions: "Follow",
+    search: "Search",
+    history: "History"
+  });
   const ACCENT_LABELS = Object.freeze({
     red: "Red",
     orange: "Orange",
@@ -30,6 +35,7 @@
 
       this.pages = {
         root: document.getElementById("settings-page-root"),
+        start: document.getElementById("settings-page-start"),
         mode: document.getElementById("settings-page-mode"),
         endpoints: document.getElementById("settings-page-endpoints"),
         quality: document.getElementById("settings-page-quality"),
@@ -38,6 +44,7 @@
       };
       this.titles = {
         root: "Settings",
+        start: "Default Page",
         mode: "Mode",
         endpoints: "Endpoints",
         quality: "Video Quality",
@@ -50,6 +57,7 @@
       this.elBridgeInput = document.getElementById("bridge-input");
 
       this.valueEls = {
+        start: document.getElementById("sval-start"),
         mode: document.getElementById("sval-mode"),
         endpoints: document.getElementById("sval-endpoints"),
         quality: document.getElementById("sval-quality"),
@@ -178,6 +186,10 @@
       if (this.valueEls.mode) {
         this.valueEls.mode.textContent = MODE_LABELS[settings.mode] || "Bridge";
       }
+      if (this.valueEls.start) {
+        this.valueEls.start.textContent =
+          START_LABELS[settings.startTab] || "Follow";
+      }
       if (this.valueEls.endpoints) {
         this.valueEls.endpoints.textContent =
           ENDPOINT_LABELS[settings.bridgeEndpoint] || "Default";
@@ -216,12 +228,18 @@
       }
 
       this.markRadios("mode", "mode", settings.mode);
+      this.markRadios("start", "starttab", settings.startTab);
       this.markRadios("endpoints", "endpoint", settings.bridgeEndpoint);
       this.markRadios("quality", "quality", settings.quality);
       this.markRadios("theme", "theme", theme);
       this.markRadios("accent", "accent", accent);
 
       this.setupNavigation();
+    }
+
+    selectStartTab(value) {
+      this.storage.setStartTab(value);
+      this.renderAll();
     }
 
     selectMode(value) {
@@ -337,6 +355,7 @@
     activate(row) {
       if (!row) return;
       const action = row.dataset.action;
+      if (action === "start") return this.setPage("start", true);
       if (action === "mode") return this.setPage("mode", true);
       if (action === "endpoints") return this.setPage("endpoints", true);
       if (action === "quality") return this.setPage("quality", true);
@@ -351,6 +370,7 @@
         if (this.elBridgeInput) this.elBridgeInput.focus();
         return;
       }
+      if (row.dataset.starttab) return this.selectStartTab(row.dataset.starttab);
       if (row.dataset.mode) return this.selectMode(row.dataset.mode);
       if (row.dataset.endpoint) return this.selectEndpoint(row.dataset.endpoint);
       if (row.dataset.quality) return this.selectQuality(row.dataset.quality);

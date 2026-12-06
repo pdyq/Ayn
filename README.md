@@ -14,6 +14,7 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 - Local history with resume positions and a clear action.
 - Watch page with title, views, creator avatar, and subscriber count.
 - Theme and accent color options, presented as fullscreen in-app submenus.
+- Default Page setting chooses which tab (Follow, Search, or History) opens on launch.
 - Instance rotation and a custom server override, with a Test connection action in Settings.
 - Optional personal bridge backend: deploy the included bridge (see `bridge/README.md`) once — a residential host with Tailscale Funnel is the recommended setup — for NewPipe-style reliability: search, video data, and streams come directly from YouTube's own API with PO tokens minted server-side. Invidious can be used as the fallback when an instance is configured.
 - Settings → Mode picks the backend: **Bridge (Recommended)**, with **Endpoints** (Default public deployment or a Custom advanced URL) nested inside the Mode submenu, or **Invidious**, where you enter your own instance.

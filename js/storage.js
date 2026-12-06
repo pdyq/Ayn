@@ -10,6 +10,7 @@
   const DEFAULT_BRIDGE_URL = "https://mac.taildfe6c0.ts.net";
   const MODES = Object.freeze(["bridge", "invidious"]);
   const BRIDGE_ENDPOINTS = Object.freeze(["default", "custom"]);
+  const START_TABS = Object.freeze(["subscriptions", "search", "history"]);
 
   const DEFAULT_SETTINGS = Object.freeze({
     mode: "bridge",
@@ -17,6 +18,7 @@
     instance: "",
     bridge: DEFAULT_BRIDGE_URL,
     quality: "360",
+    startTab: "subscriptions",
     region: "US"
   });
 
@@ -67,6 +69,9 @@
         instance: typeof settings.instance === "string" ? settings.instance : "",
         bridge: DEFAULT_BRIDGE_URL,
         quality: normalizeQuality(settings.quality),
+        startTab: START_TABS.includes(settings.startTab)
+          ? settings.startTab
+          : "subscriptions",
         region:
           typeof settings.region === "string" && settings.region.trim()
             ? settings.region.trim().slice(0, 16)
@@ -79,6 +84,9 @@
       instance: typeof settings.instance === "string" ? settings.instance : "",
       bridge,
       quality: normalizeQuality(settings.quality),
+      startTab: START_TABS.includes(settings.startTab)
+        ? settings.startTab
+        : "subscriptions",
       region:
         typeof settings.region === "string" && settings.region.trim()
           ? settings.region.trim().slice(0, 16)
@@ -117,6 +125,7 @@
     QUALITIES,
     MODES,
     BRIDGE_ENDPOINTS,
+    START_TABS,
     DEFAULT_BRIDGE_URL,
 
     getSettings() {
@@ -177,6 +186,18 @@
     setQuality(value) {
       const settings = this.getSettings();
       settings.quality = normalizeQuality(value);
+      this.saveSettings(settings);
+    },
+
+    getStartTab() {
+      return this.getSettings().startTab;
+    },
+
+    setStartTab(value) {
+      const settings = this.getSettings();
+      settings.startTab = START_TABS.includes(value)
+        ? value
+        : "subscriptions";
       this.saveSettings(settings);
     },
 

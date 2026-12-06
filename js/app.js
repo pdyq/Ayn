@@ -53,7 +53,7 @@
       });
 
       this.showScreen("main");
-      this.switchTab("subscriptions");
+      this.switchTab(this.storage.getStartTab());
       this.runBootHealthCheck();
     }
 
