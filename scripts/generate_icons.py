@@ -65,13 +65,14 @@ TRIANGLE_POINTS: list[tuple[int, int]] = [
 TAB_CX: int = 640
 TAB_WIDTH: int = 34
 TAB_TOP: int = 664
-TAB_BOTTOM: int = 744
+TAB_BOTTOM: int = 725
 
 # Dark-amber grip bar capping the pull tab, just wider than the tab.
+# Visible heights run 2:3 (light tab : dark bar).
 BAR_WIDTH: int = 42
-BAR_HEIGHT: int = 24
-BAR_TOP: int = 728
-BAR_RADIUS: int = 10
+BAR_HEIGHT: int = 27
+BAR_TOP: int = 710
+BAR_RADIUS: int = 11
 
 
 def build_master_svg() -> str:

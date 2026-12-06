@@ -4,11 +4,11 @@
      height="1024"
      viewBox="0 0 1024 1024">
   <rect x="623" y="664"
-        width="34" height="80"
+        width="34" height="61"
         fill="#f59e0b" />
-  <rect x="619" y="728"
-        width="42" height="24"
-        rx="10" ry="10"
+  <rect x="619" y="710"
+        width="42" height="27"
+        rx="11" ry="11"
         fill="#d97706" />
   <rect x="166" y="232"
         width="692" height="460"
