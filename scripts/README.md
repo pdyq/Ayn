@@ -11,5 +11,8 @@ CairoSVG is required.
 python3 scripts/generate_icons.py
 ```
 
-The design follows the KaiOS launcher icon guide: flat 2D, solid fills, no
-gradients or textures, artwork inside the launcher safe area.
+The design is a dark-purple play button with a white triangle, framed by a
+lighter-purple creator-award ring, with a yellow film strip peeling out of the
+lower right into an amber rolled cinema-screen bar. It follows the KaiOS
+launcher icon guide: flat 2D, solid fills, no gradients or textures, artwork
+inside the launcher safe area.

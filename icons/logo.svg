@@ -3,9 +3,19 @@
      width="1024"
      height="1024"
      viewBox="0 0 1024 1024">
-  <rect x="150" y="140"
-        width="724" height="744"
-        rx="110" ry="110"
-        fill="#cc0000" />
-  <polygon points="438,372 438,652 716,512" fill="#ffffff" />
+  <path d="M 660 540
+           Q 800 640
+             790 800"
+        fill="none" stroke="#ffc93c" stroke-width="96"
+        stroke-linecap="round" />
+  <rect x="690" y="817"
+        width="210" height="56"
+        rx="28" ry="28"
+        fill="#f59e0b" />
+  <circle cx="470" cy="440" r="310" fill="#8b5cf6" />
+  <circle cx="470" cy="440" r="252" fill="#3b0b63" />
+  <polygon points="395,330 395,550 585,440" fill="#ffffff" />
+  <circle cx="755.625" cy="642.15" r="22" fill="#3b0b63" />
+  <circle cx="778.625" cy="695.35" r="22" fill="#3b0b63" />
+  <circle cx="789.625" cy="753.35" r="22" fill="#3b0b63" />
 </svg>
