@@ -9,9 +9,9 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 ## Features
 
 - Search with the KaiOS text input, with paginated results for videos and channels.
-- Video playback through muxed MP4/3GP streams with a quality preference (144p/240p/360p/Audio only; closest available stream is used). Fullscreen landscape playback and an audio-only mode.
+- Video playback through muxed MP4/3GP streams with a quality preference (144p/240p/360p/Audio only; closest available stream is used) and a playback speed setting (1x/1.25x/1.5x/2x). Fullscreen landscape playback and an audio-only mode.
 - Followed creators list (newest first) with an edit mode to reorder or unfollow; opening a creator lists their latest videos.
-- Local history with resume positions and a clear action.
+- Local history with resume positions, per-item removal, and a clear-all action.
 - Watch page hub: Up/Down moves between the video, the creator, and a Comments entry; OK plays, opens the creator's channel, or opens comments.
 - Read-only comments: top or newest first, paged with "More comments", and long comments expand in place.
 - Theme and accent color options, presented as fullscreen in-app submenus.
@@ -23,7 +23,7 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 
 ## Install
 
-The GitHub release provides an **unsigned** `KaiTube-1.1.0b.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
+The GitHub release provides an **unsigned** `KaiTube-1.2.0b.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
 
 This project is not affiliated with KaiOS Technologies, YouTube, Invidious, or any instance operator.
 
@@ -34,7 +34,7 @@ This project is not affiliated with KaiOS Technologies, YouTube, Invidious, or a
 | Main · Follow | Edit / Done | open / Done | Settings (Remove in edit) | leave edit, otherwise exit |
 | Main · Follow (edit) | Done | Done | Remove (confirm) | leave edit |
 | Main · Search | — | type / run search / open | Settings | clear results (keyword kept); again exits |
-| Main · History | Clear (confirm) | open | Settings | exit |
+| Main · History | Edit / Done | open (remove in edit, confirm) | Settings (Remove in edit) | exit |
 | Channel videos | Follow / Unfollow | open | Settings | previous screen |
 | Watch | Follow / Unfollow | play · open channel · open comments | play fullscreen | main |
 | Comments | Top / Newest | expand comment · load more | — | watch |
@@ -69,10 +69,10 @@ D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists and betw
   - `js/subscriptions.js` — followed-creator list, edit mode, and reordering.
   - `js/channel-view.js` — a creator's latest videos, follow toggle.
   - `js/search-view.js` — search input and paginated results.
-  - `js/history-view.js` — local history list and clear action.
+  - `js/history-view.js` — local history list, edit mode, per-item removal, and clear-all.
   - `js/watch-view.js` — video detail hub: video/creator/comments focus, follow toggle, play/fullscreen.
   - `js/comments-view.js` — paged comments, sort toggle, expand-on-demand.
-  - `js/player.js` — video/audio playback, audio-only toggle, fullscreen, seek, history resume.
+  - `js/player.js` — video/audio playback, audio-only toggle, fullscreen, seek, speed, history resume.
   - `js/settings-controller.js` — fullscreen settings submenus and apply-on-select.
   - `js/app.js` — app orchestration, screen switching, and key routing.
 - `icons/` — generated KaiOS launcher assets.

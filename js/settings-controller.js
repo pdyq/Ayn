@@ -7,6 +7,12 @@
     "360": "360p",
     audio: "Audio Only"
   });
+  const SPEED_LABELS = Object.freeze({
+    "1": "1x",
+    "1.25": "1.25x",
+    "1.5": "1.5x",
+    "2": "2x"
+  });
   const THEME_LABELS = Object.freeze({ light: "Light", dark: "Dark" });
   const MODE_LABELS = Object.freeze({ bridge: "Bridge", invidious: "Invidious" });
   const ENDPOINT_LABELS = Object.freeze({ default: "Default", custom: "Custom" });
@@ -39,6 +45,7 @@
         mode: document.getElementById("settings-page-mode"),
         endpoints: document.getElementById("settings-page-endpoints"),
         quality: document.getElementById("settings-page-quality"),
+        speed: document.getElementById("settings-page-speed"),
         theme: document.getElementById("settings-page-theme"),
         accent: document.getElementById("settings-page-accent")
       };
@@ -48,6 +55,7 @@
         mode: "Mode",
         endpoints: "Endpoints",
         quality: "Video Quality",
+        speed: "Playback Speed",
         theme: "Theme",
         accent: "Accent Color"
       };
@@ -61,6 +69,7 @@
         mode: document.getElementById("sval-mode"),
         endpoints: document.getElementById("sval-endpoints"),
         quality: document.getElementById("sval-quality"),
+        speed: document.getElementById("sval-speed"),
         theme: document.getElementById("sval-theme"),
         accent: document.getElementById("sval-accent"),
         accentSwatch: document.getElementById("sval-accent-swatch")
@@ -198,6 +207,9 @@
         this.valueEls.quality.textContent =
           QUALITY_LABELS[settings.quality] || "360p";
       }
+      if (this.valueEls.speed) {
+        this.valueEls.speed.textContent = SPEED_LABELS[settings.speed] || "1x";
+      }
       if (this.valueEls.theme) {
         this.valueEls.theme.textContent = THEME_LABELS[theme] || "Light";
       }
@@ -231,6 +243,7 @@
       this.markRadios("start", "starttab", settings.startTab);
       this.markRadios("endpoints", "endpoint", settings.bridgeEndpoint);
       this.markRadios("quality", "quality", settings.quality);
+      this.markRadios("speed", "speed", settings.speed);
       this.markRadios("theme", "themeopt", theme);
       this.markRadios("accent", "accent", accent);
 
@@ -258,6 +271,11 @@
 
     selectQuality(value) {
       this.storage.setQuality(value);
+      this.renderAll();
+    }
+
+    selectSpeed(value) {
+      this.storage.setSpeed(value);
       this.renderAll();
     }
 
@@ -359,6 +377,7 @@
       if (action === "mode") return this.setPage("mode", true);
       if (action === "endpoints") return this.setPage("endpoints", true);
       if (action === "quality") return this.setPage("quality", true);
+      if (action === "speed") return this.setPage("speed", true);
       if (action === "theme") return this.setPage("theme", true);
       if (action === "accent") return this.setPage("accent", true);
       if (action === "test") return this.testConnection();
@@ -374,6 +393,7 @@
       if (row.dataset.mode) return this.selectMode(row.dataset.mode);
       if (row.dataset.endpoint) return this.selectEndpoint(row.dataset.endpoint);
       if (row.dataset.quality) return this.selectQuality(row.dataset.quality);
+      if (row.dataset.speed) return this.selectSpeed(row.dataset.speed);
       if (row.dataset.themeopt) return this.selectTheme(row.dataset.themeopt);
       if (row.dataset.accent) return this.selectAccent(row.dataset.accent);
     }

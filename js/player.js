@@ -143,6 +143,17 @@
       return this.mode === "video" ? this.elVideo : this.elAudio;
     }
 
+    applyPlaybackRate(mediaEl) {
+      const el = mediaEl || this.activeElement();
+      if (!el) return;
+      const speed = Number(this.storage.getSpeed()) || 1;
+      try {
+        el.playbackRate = speed;
+      } catch (_err) {
+        // Ignore
+      }
+    }
+
     bindMediaEvents(mediaEl) {
       if (!mediaEl) return;
 
@@ -157,6 +168,7 @@
           this.applySeek(this.pendingSeekSec);
           this.pendingSeekSec = null;
         }
+        this.applyPlaybackRate(mediaEl);
         this.updateProgressUi();
       });
 
@@ -365,6 +377,7 @@
         this.ended = false;
         this.currentSec = 0;
       }
+      this.applyPlaybackRate(mediaEl);
       const promise = mediaEl.play();
       if (promise && typeof promise.catch === "function") {
         promise.catch(() => {

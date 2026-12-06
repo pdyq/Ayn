@@ -18,11 +18,18 @@
     instance: "",
     bridge: DEFAULT_BRIDGE_URL,
     quality: "360",
+    speed: "1",
     startTab: "subscriptions",
     region: "US"
   });
 
   const QUALITIES = Object.freeze(["144", "240", "360", "audio"]);
+  const SPEEDS = Object.freeze(["1", "1.25", "1.5", "2"]);
+
+  function normalizeSpeed(value) {
+    const raw = String(value || "").trim();
+    return SPEEDS.includes(raw) ? raw : "1";
+  }
 
   function normalizeQuality(value) {
     if (value === "auto") return "360";
@@ -69,6 +76,7 @@
         instance: typeof settings.instance === "string" ? settings.instance : "",
         bridge: DEFAULT_BRIDGE_URL,
         quality: normalizeQuality(settings.quality),
+        speed: normalizeSpeed(settings.speed),
         startTab: START_TABS.includes(settings.startTab)
           ? settings.startTab
           : "subscriptions",
@@ -84,6 +92,7 @@
       instance: typeof settings.instance === "string" ? settings.instance : "",
       bridge,
       quality: normalizeQuality(settings.quality),
+      speed: normalizeSpeed(settings.speed),
       startTab: START_TABS.includes(settings.startTab)
         ? settings.startTab
         : "subscriptions",
@@ -123,6 +132,7 @@
 
   const KaiTubeStorage = {
     QUALITIES,
+    SPEEDS,
     MODES,
     BRIDGE_ENDPOINTS,
     START_TABS,
@@ -186,6 +196,16 @@
     setQuality(value) {
       const settings = this.getSettings();
       settings.quality = normalizeQuality(value);
+      this.saveSettings(settings);
+    },
+
+    getSpeed() {
+      return this.getSettings().speed;
+    },
+
+    setSpeed(value) {
+      const settings = this.getSettings();
+      settings.speed = normalizeSpeed(value);
       this.saveSettings(settings);
     },
 
@@ -327,6 +347,14 @@
 
     clearHistory() {
       writeJson(HISTORY_KEY, []);
+    },
+
+    removeHistoryEntry(videoId) {
+      const id = String(videoId || "").trim();
+      if (!id) return this.getHistory();
+      const history = this.getHistory().filter((entry) => entry.videoId !== id);
+      writeJson(HISTORY_KEY, history);
+      return history;
     }
   };
 

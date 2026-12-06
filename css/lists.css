@@ -118,3 +118,17 @@
 .kt-more-row.is-focused .kai-list-row-primary {
   color: var(--kai-focus-text);
 }
+
+.kt-clear-row {
+  flex: 0 0 var(--kai-row-height-compact);
+  height: var(--kai-row-height-compact);
+  min-height: var(--kai-row-height-compact);
+}
+
+.kt-clear-row .kai-list-row-primary {
+  color: var(--kai-accent-strong);
+}
+
+.kt-clear-row.is-focused .kai-list-row-primary {
+  color: var(--kai-focus-text);
+}
