@@ -132,3 +132,8 @@
 .kt-clear-row.is-focused .kai-list-row-primary {
   color: var(--kai-focus-text);
 }
+
+.kt-text-row {
+  flex: 0 0 var(--kai-row-height-compact);
+  min-height: var(--kai-row-height-compact);
+}

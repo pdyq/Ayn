@@ -9,6 +9,16 @@
   height: 36px;
 }
 
+.kt-search-type {
+  flex: 0 0 auto;
+  margin-left: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--kai-accent-strong);
+}
+
 .kai-tab-bar {
   flex-shrink: 0;
 }

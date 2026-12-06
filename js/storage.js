@@ -6,6 +6,8 @@
   const FEED_CACHE_KEY = "kaitube.feedcache.v1";
   const HISTORY_KEY = "kaitube.history.v1";
   const HISTORY_LIMIT = 50;
+  const SEARCHES_KEY = "kaitube.searches.v1";
+  const SEARCHES_LIMIT = 10;
 
   const DEFAULT_BRIDGE_URL = "https://mac.taildfe6c0.ts.net";
   const MODES = Object.freeze(["bridge", "invidious"]);
@@ -355,6 +357,38 @@
       const history = this.getHistory().filter((entry) => entry.videoId !== id);
       writeJson(HISTORY_KEY, history);
       return history;
+    },
+
+    getRecentSearches() {
+      const raw = readJson(SEARCHES_KEY, []);
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      const searches = [];
+      raw.forEach((value) => {
+        const query = String(value || "").trim();
+        const key = query.toLowerCase();
+        if (!query || seen.has(key)) return;
+        seen.add(key);
+        searches.push(query);
+      });
+      return searches.slice(0, SEARCHES_LIMIT);
+    },
+
+    addRecentSearch(query) {
+      const value = String(query || "").trim();
+      if (!value) return this.getRecentSearches();
+      const key = value.toLowerCase();
+      const searches = this.getRecentSearches().filter(
+        (entry) => entry.toLowerCase() !== key
+      );
+      searches.unshift(value);
+      const capped = searches.slice(0, SEARCHES_LIMIT);
+      writeJson(SEARCHES_KEY, capped);
+      return capped;
+    },
+
+    clearRecentSearches() {
+      writeJson(SEARCHES_KEY, []);
     }
   };
 

@@ -133,6 +133,15 @@
     return row;
   }
 
+  function buildTextRow(label) {
+    const row = el("div", "kai-list-row kt-text-row");
+    row.setAttribute("role", "button");
+    const text = el("div", "kai-list-row-text");
+    text.appendChild(el("div", "kai-list-row-primary", label));
+    row.appendChild(text);
+    return row;
+  }
+
   function clearList(listEl) {
     if (listEl) listEl.innerHTML = "";
   }
@@ -165,6 +174,7 @@
     buildMessageRow,
     buildCommentRow,
     buildMoreRow,
+    buildTextRow,
     clearList,
     applyFocus,
     rowCount,

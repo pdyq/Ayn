@@ -8,7 +8,7 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 
 ## Features
 
-- Search with the KaiOS text input, with paginated results for videos and channels.
+- Search with the KaiOS text input, with paginated results for videos and channels, an All/Videos/Channels type filter (SoftLeft cycles), and the last 10 searches offered as a recent-searches list.
 - Video playback through muxed MP4/3GP streams with a quality preference (144p/240p/360p/Audio only; closest available stream is used) and a playback speed setting (1x/1.25x/1.5x/2x). Fullscreen landscape playback and an audio-only mode.
 - Followed creators list (newest first) with an edit mode to reorder or unfollow; opening a creator lists their latest videos.
 - Local history with resume positions, per-item removal, and a clear-all action.
@@ -23,7 +23,7 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 
 ## Install
 
-The GitHub release provides an **unsigned** `KaiTube-1.2.0b.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
+The GitHub release provides an **unsigned** `KaiTube-1.3.0b.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
 
 This project is not affiliated with KaiOS Technologies, YouTube, Invidious, or any instance operator.
 
@@ -33,7 +33,7 @@ This project is not affiliated with KaiOS Technologies, YouTube, Invidious, or a
 | --- | --- | --- | --- | --- |
 | Main · Follow | Edit / Done | open / Done | Settings (Remove in edit) | leave edit, otherwise exit |
 | Main · Follow (edit) | Done | Done | Remove (confirm) | leave edit |
-| Main · Search | — | type / run search / open | Settings | clear results (keyword kept); again exits |
+| Main · Search | Videos / Channels / All (cycle type); Clear when recent searches are shown | type / run search / open | Settings | clear results (keyword kept); again exits |
 | Main · History | Edit / Done | open (remove in edit, confirm) | Settings (Remove in edit) | exit |
 | Channel videos | Follow / Unfollow | open | Settings | previous screen |
 | Watch | Follow / Unfollow | play · open channel · open comments | play fullscreen | main |
@@ -51,7 +51,7 @@ D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists and betw
   - **Invidious** — talks only to an Invidious instance you enter in Settings. No instances are preset; the app never points at servers you do not own.
 - The app rotates across configured Invidious instances when more than one is available and reports unreachable ones.
 - Follow feeds are cached per channel for one hour, so a stale feed still renders offline.
-- History is stored locally in `localStorage` (last 50 videos).
+- History is stored locally in `localStorage` (last 50 videos), and the last 10 search queries are stored locally for the recent-searches list.
 - Top-level comments are fetched on demand from the active backend; only the pages you open are transferred, and nothing is stored on the device.
 - Playback URLs may point at the bridge, the instance's proxy, or directly at Google's CDN; all are played as plain media sources.
 
@@ -68,7 +68,7 @@ D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists and betw
   - `js/dialog-controller.js` — alert/confirm dialog.
   - `js/subscriptions.js` — followed-creator list, edit mode, and reordering.
   - `js/channel-view.js` — a creator's latest videos, follow toggle.
-  - `js/search-view.js` — search input and paginated results.
+  - `js/search-view.js` — search input, type filter, recent searches, and paginated results.
   - `js/history-view.js` — local history list, edit mode, per-item removal, and clear-all.
   - `js/watch-view.js` — video detail hub: video/creator/comments focus, follow toggle, play/fullscreen.
   - `js/comments-view.js` — paged comments, sort toggle, expand-on-demand.

@@ -472,17 +472,15 @@
     absolutizeUrl,
     friendlyMessage,
 
-    async search(query, page, region, signal) {
+    async search(query, page, region, type, signal) {
       const q = String(query || "").trim();
       if (!q) {
         return { items: [], hasMore: false };
       }
       const safePage = Math.max(1, Number(page) || 1);
-      const { json, base } = await request(
-        "/api/v1/search",
-        { q, page: safePage, region: region || "US" },
-        signal
-      );
+      const params = { q, page: safePage, region: region || "US" };
+      if (type && type !== "all") params.type = type;
+      const { json, base } = await request("/api/v1/search", params, signal);
       const result = normalizeSearchResults(json, base);
       result.hasMore = result.hasMore && safePage < SEARCH_MAX_PAGES;
       return result;

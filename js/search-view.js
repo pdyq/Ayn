@@ -1,6 +1,18 @@
 (function (global) {
   "use strict";
 
+  const TYPES = Object.freeze(["all", "video", "channel"]);
+  const TYPE_LABELS = Object.freeze({
+    all: "All",
+    video: "Videos",
+    channel: "Channels"
+  });
+  const TYPE_ACTIONS = Object.freeze({
+    all: "Videos",
+    video: "Channels",
+    channel: "All"
+  });
+
   class KaiTubeSearchView {
     constructor(app) {
       this.app = app;
@@ -11,9 +23,12 @@
       this.elField = document.getElementById("search-field");
       this.elInput = document.getElementById("search-input");
       this.elList = document.getElementById("search-list");
+      this.elType = document.getElementById("search-type");
 
       this.query = "";
       this.items = [];
+      this.recents = [];
+      this.type = "all";
       this.page = 1;
       this.hasMore = false;
       this.loading = false;
@@ -36,6 +51,8 @@
     reset() {
       this.query = "";
       this.items = [];
+      this.recents = [];
+      this.type = "all";
       this.page = 1;
       this.hasMore = false;
       this.loading = false;
@@ -59,12 +76,31 @@
 
     updateSoftkeys() {
       const center = this.isInputFocused() ? "Search" : "SELECT";
-      this.app.softkeys.set("", center, "Settings");
+      const left = this.showingRecents()
+        ? "Clear"
+        : TYPE_ACTIONS[this.type] || "Videos";
+      this.app.softkeys.set(left, center, "Settings");
+    }
+
+    showingRecents() {
+      return (
+        !this.query &&
+        !this.loading &&
+        this.items.length === 0 &&
+        this.recents.length > 0
+      );
+    }
+
+    updateTypeBadge() {
+      if (!this.elType) return;
+      this.elType.textContent = TYPE_LABELS[this.type] || "All";
+      this.elType.hidden = false;
     }
 
     render() {
       if (!this.elList) return;
       this.ui.clearList(this.elList);
+      this.updateTypeBadge();
 
       if (this.loading) {
         this.elList.appendChild(this.ui.buildMessageRow("Searching..."));
@@ -72,6 +108,17 @@
       }
 
       if (!this.query) {
+        this.recents = this.storage.getRecentSearches();
+        if (this.recents.length > 0) {
+          this.elList.appendChild(
+            this.ui.buildMessageRow("Recent searches")
+          );
+          this.recents.forEach((query) => {
+            this.elList.appendChild(this.ui.buildTextRow(query));
+          });
+          this.ui.applyFocus(this.elList, this.focusIndex);
+          return;
+        }
         this.elList.appendChild(this.ui.buildMessageRow("Press OK to search."));
         return;
       }
@@ -101,16 +148,18 @@
       if (!q) return;
       this.query = q;
       if (this.elInput) this.elInput.value = q;
+      this.recents = this.storage.addRecentSearch(q);
       this.page = 1;
       this.items = [];
       this.hasMore = false;
       this.loading = true;
       this.focusIndex = -1;
       this.render();
+      this.updateSoftkeys();
 
       const region = this.storage.getRegion();
       this.api
-        .search(q, 1, region)
+        .search(q, 1, region, this.type)
         .then((result) => {
           if (q !== this.query) return;
           this.loading = false;
@@ -155,7 +204,7 @@
       const region = this.storage.getRegion();
       const q = this.query;
       this.api
-        .search(q, page, region)
+        .search(q, page, region, this.type)
         .then((result) => {
           if (q !== this.query) return;
           this.loading = false;
@@ -211,6 +260,12 @@
         return;
       }
 
+      if (!this.query) {
+        const recent = this.recents[this.focusIndex];
+        if (recent) this.runSearch(recent);
+        return;
+      }
+
       if (this.hasMore && this.focusIndex === this.items.length) {
         this.loadMore();
         return;
@@ -237,8 +292,30 @@
       this.ui.applyFocus(this.elList, this.focusIndex);
     }
 
+    cycleType() {
+      const index = TYPES.indexOf(this.type);
+      this.type = TYPES[(index + 1) % TYPES.length];
+      this.updateTypeBadge();
+      if (this.query) {
+        this.runSearch(this.query);
+        return;
+      }
+      this.render();
+      this.updateSoftkeys();
+    }
+
     handleSoftLeft() {
-      return false;
+      if (this.showingRecents()) {
+        this.storage.clearRecentSearches();
+        this.recents = [];
+        this.focusIndex = -1;
+        this.render();
+        this.updateSoftkeys();
+        this.app.showToast("Recent searches cleared.");
+        return true;
+      }
+      this.cycleType();
+      return true;
     }
 
     handleKeyDown(event) {
