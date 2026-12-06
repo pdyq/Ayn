@@ -9,7 +9,7 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 ## Features
 
 - Search with the KaiOS text input, with paginated results for videos and channels.
-- Video playback through muxed MP4/3GP streams with a quality preference (144p/240p/360p/Audio only; closest available stream is used). Fullscreen landscape playback, an audio-only mode, and opt-in background audio (audio-only mode + SoftRight, per video).
+- Video playback through muxed MP4/3GP streams with a quality preference (144p/240p/360p/Audio only; closest available stream is used). Fullscreen landscape playback and an audio-only mode.
 - Followed creators list (newest first) with an edit mode to reorder or unfollow; opening a creator lists their latest videos.
 - Local history with resume positions and a clear action.
 - Watch page with title, views, creator avatar, and subscriber count.
@@ -35,7 +35,7 @@ This project is not affiliated with KaiOS Technologies, YouTube, Invidious, or a
 | Main · History | Clear (confirm) | open | Settings | exit |
 | Channel videos | Follow / Unfollow | open | Settings | previous screen |
 | Watch | Follow / Unfollow | play (portrait) | play fullscreen | main |
-| Player | Audio only / Video | play/pause (Replay) | fullscreen (video) / background audio (audio-only) | watch |
+| Player | Audio only / Video | play/pause (Replay) | fullscreen (video only) | watch |
 | Settings | Back | select | — | one level up |
 
 D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists; 0–9 jump in lists. In the player, Left/Right seek ±10 s (Up/Down are idle — KaiOS exposes no brightness API).

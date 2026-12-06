@@ -33,6 +33,7 @@
       this.elElapsed = document.getElementById("player-time-elapsed");
       this.elDuration = document.getElementById("player-time-duration");
       this.elProgressFill = document.getElementById("player-progress-fill");
+      this.elTimeRow = document.getElementById("player-time-row");
 
       this.details = null;
       this.mode = "video";
@@ -42,69 +43,30 @@
       this.playing = false;
       this.ended = false;
       this.fullscreen = false;
-      this.backgroundAudio = false;
       this.currentSec = 0;
       this.durationSec = 0;
       this.pendingSeekSec = null;
       this.saveTimer = null;
 
-      this.initAudioChannels();
       this.bindMediaEvents(this.elVideo);
       this.bindMediaEvents(this.elAudio);
       this.bindLifecycle();
-    }
-
-    // KaiOS Audio Channels: the "content" channel lets playback continue when
-    // the app is backgrounded (Back/EndCall) or the screen locks. The property
-    // is mozAudioChannelType; mozAudioChannel does not exist on KaiOS.
-    setMediaChannel(el, channel) {
-      if (!el) return;
-      try {
-        el.mozAudioChannelType = channel;
-      } catch (_err) {
-        // Non-KaiOS browser
-      }
-      try {
-        el.setAttribute("mozAudioChannelType", channel);
-      } catch (_err) {
-        // Ignore
-      }
-    }
-
-    // Background playback is off by default; the channel is switched to
-    // "content" only while the user enables it in audio-only mode.
-    initAudioChannels() {
-      [this.elVideo, this.elAudio].forEach((el) => {
-        this.setMediaChannel(el, "normal");
-      });
-    }
-
-    setBackgroundAudio(enabled) {
-      this.backgroundAudio = Boolean(enabled);
-      this.setMediaChannel(
-        this.elAudio,
-        this.backgroundAudio ? "content" : "normal"
-      );
-      this.updateModeBadge();
-      this.updateSoftkeys();
-    }
-
-    toggleBackgroundAudio() {
-      if (this.mode !== "audio") return;
-      this.setBackgroundAudio(!this.backgroundAudio);
-      this.app.showToast(this.backgroundAudio ? "BG on" : "BG off");
     }
 
     updateModeBadge() {
       if (!this.elModeBadge) return;
       if (this.mode === "audio") {
         this.elModeBadge.hidden = false;
-        this.elModeBadge.textContent = this.backgroundAudio
-          ? "Audio \u2022 BG"
-          : "Audio";
+        this.elModeBadge.textContent = "Audio";
       } else {
         this.elModeBadge.hidden = true;
       }
+    }
+
+    // Progress sits over the stage; show it only while playback is stopped.
+    updateProgressVisibility() {
+      if (!this.elTimeRow) return;
+      this.elTimeRow.hidden = this.playing;
     }
 
     bindLifecycle() {
@@ -113,12 +75,10 @@
       });
     }
 
-    // Leaving the app pauses playback unless background audio was enabled.
+    // Leaving the app always pauses playback.
     handleAppHidden() {
       this.savePositionNow();
-      if (!this.backgroundAudio) {
-        this.pause();
-      }
+      this.pause();
     }
 
     isKaiOS() {
@@ -150,6 +110,7 @@
         if (mediaEl !== this.activeElement()) return;
         this.playing = true;
         this.ended = false;
+        this.updateProgressVisibility();
         this.updateSoftkeys();
         this.startSaveTimer();
       });
@@ -158,6 +119,7 @@
         if (mediaEl !== this.activeElement()) return;
         if (!mediaEl.ended) {
           this.playing = false;
+          this.updateProgressVisibility();
           this.updateSoftkeys();
           this.stopSaveTimer();
           this.savePositionNow();
@@ -183,6 +145,7 @@
         this.stopSaveTimer();
         this.playing = false;
         this.ended = true;
+        this.updateProgressVisibility();
         this.updateSoftkeys();
       });
 
@@ -268,8 +231,6 @@
       const options = opts || {};
       this.stop();
       this.exitFullscreen();
-      this.backgroundAudio = false;
-      this.initAudioChannels();
       this.details = details;
       this.mode = "video";
       this.currentSec = 0;
@@ -278,6 +239,7 @@
       this.proxyAttempts = 0;
       this.playing = false;
       this.ended = false;
+      this.updateProgressVisibility();
       this.durationSec = details.lengthSeconds || 0;
       this.pendingSeekSec = Math.max(0, Number(options.resumeSec) || 0);
 
@@ -392,8 +354,7 @@
       });
       this.playing = false;
       this.currentSec = 0;
-      this.backgroundAudio = false;
-      this.initAudioChannels();
+      this.updateProgressVisibility();
     }
 
     applySeek(targetSec) {
@@ -423,8 +384,6 @@
       this.currentItag = audioFormat.itag;
       this.currentFormat = audioFormat;
       this.proxyAttempts = 0;
-      this.backgroundAudio = false;
-      this.setMediaChannel(this.elAudio, "normal");
       this.elArt.hidden = false;
       this.elVideo.hidden = true;
       try {
@@ -452,8 +411,6 @@
       this.currentItag = videoFormat.itag;
       this.currentFormat = videoFormat;
       this.proxyAttempts = 0;
-      this.backgroundAudio = false;
-      this.setMediaChannel(this.elAudio, "normal");
       this.elArt.hidden = true;
       this.elVideo.hidden = false;
       try {
@@ -521,6 +478,7 @@
           // Ignore
         }
       }
+      this.app.showToast("Press Back to exit fullscreen");
       this.updateSoftkeys();
     }
 
@@ -636,11 +594,7 @@
       const left = this.mode === "audio" ? "Video" : "Audio";
       const center = this.ended ? "REPLAY" : this.playing ? "PAUSE" : "PLAY";
       const right =
-        this.mode === "audio"
-          ? "BG"
-          : this.fullscreen
-            ? "Exit full"
-            : "Fullscreen";
+        this.mode === "audio" ? "" : this.fullscreen ? "Exit full" : "Fullscreen";
       this.app.softkeys.set(left, center, right);
     }
 
@@ -706,8 +660,7 @@
         this.toggleAudioOnly();
       } else if (event.key === "SoftRight") {
         event.preventDefault();
-        if (this.mode === "audio") this.toggleBackgroundAudio();
-        else this.toggleFullscreen();
+        if (this.mode !== "audio") this.toggleFullscreen();
       } else if (event.key === "Backspace" || event.key === "Escape") {
         event.preventDefault();
         if (this.fullscreen) {

@@ -215,13 +215,21 @@
 }
 
 .player-time-row {
-  flex: 0 0 28px;
-  height: 28px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
   padding: 0 10px;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--kai-surface);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+  z-index: 2;
+}
+
+.player-time-row[hidden] {
+  display: none;
 }
 
 .player-time-text {
@@ -230,7 +238,8 @@
   font-size: var(--kai-font-tertiary);
   font-weight: 400;
   line-height: 1;
-  color: var(--kai-text-muted);
+  color: #ffffff;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.9);
   font-variant-numeric: tabular-nums;
 }
 
@@ -238,7 +247,7 @@
   flex: 1 1 auto;
   height: 4px;
   border-radius: 2px;
-  background: var(--kai-border);
+  background: rgba(255, 255, 255, 0.35);
   overflow: hidden;
 }
 
@@ -281,6 +290,10 @@
   display: none;
 }
 
+.kai-app.is-landscape .kai-softkey-bar {
+  display: none;
+}
+
 .kai-app.is-landscape .player-view {
   flex-direction: column;
 }
@@ -289,8 +302,4 @@
   flex: 1 1 auto;
   width: 100%;
   height: auto;
-}
-
-.kai-app.is-landscape .player-time-row {
-  flex: 0 0 28px;
 }

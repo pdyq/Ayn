@@ -34,7 +34,6 @@
       "url": "https://github.com/pdyq/KaiTube"
     },
     "permissions": {
-      "audio-channel-content": {},
       "attention": {}
     }
   }
