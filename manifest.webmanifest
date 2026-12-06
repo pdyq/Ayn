@@ -1,0 +1,41 @@
+{
+  "name": "KaiTube",
+  "short_name": "KaiTube",
+  "description": "Minimal YouTube client for KaiOS 3.1",
+  "start_url": "/index.html",
+  "display": "fullscreen",
+  "orientation": "portrait-primary",
+  "theme_color": "#cc0000",
+  "background_color": "#0f0f0f",
+  "icons": [
+    {
+      "src": "/icons/icon-56.png",
+      "sizes": "56x56",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-112.png",
+      "sizes": "112x112",
+      "type": "image/png"
+    }
+  ],
+  "b2g_features": {
+    "version": "1.0.0",
+    "default_locale": "en-US",
+    "locales": {
+      "en-US": {
+        "name": "KaiTube",
+        "subtitle": "YouTube Client",
+        "description": "Minimal YouTube client for KaiOS 3.1"
+      }
+    },
+    "developer": {
+      "name": "KaiTube",
+      "url": "https://github.com/pdyq/KaiTube"
+    },
+    "permissions": {
+      "audio-channel-content": {},
+      "attention": {}
+    }
+  }
+}

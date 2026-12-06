@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="red">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KaiTube</title>
+  <link rel="icon" type="image/png" href="/icons/icon-112.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="vendor/kaios-ui/kaios-ui.css" />
+  <link rel="stylesheet" href="css/base.css?v=2" />
+  <link rel="stylesheet" href="css/chrome.css?v=2" />
+  <link rel="stylesheet" href="css/lists.css?v=2" />
+  <link rel="stylesheet" href="css/watch.css?v=2" />
+  <link rel="stylesheet" href="css/settings.css?v=2" />
+</head>
+<body data-theme="light" data-accent="red">
+  <script src="js/theme.js?v=2"></script>
+  <div class="kai-app">
+    <!-- Main Screen: tabs + per-tab list -->
+    <div id="main-screen" class="screen" style="display: none;">
+      <header class="kai-header">
+        <div class="kai-header-title"><span id="main-header-title">KaiTube</span></div>
+      </header>
+      <div id="main-tab-bar" class="kai-tab-bar">
+        <div class="kai-tab is-active" data-tab="subscriptions">Follow</div>
+        <div class="kai-tab" data-tab="search">Search</div>
+        <div class="kai-tab" data-tab="history">History</div>
+      </div>
+      <div id="search-field" class="kai-search-field" hidden>
+        <svg class="kai-search-field-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="6.5" cy="6.5" r="4.5" />
+          <path d="M10 10l4 4" />
+        </svg>
+        <input id="search-input" class="kai-search-field-input" type="text" placeholder="Search YouTube" />
+      </div>
+      <main class="view main-view">
+        <div id="subs-list" class="kt-list"></div>
+        <div id="search-list" class="kt-list" hidden></div>
+        <div id="history-list" class="kt-list" hidden></div>
+      </main>
+    </div>
+
+    <!-- Watch Screen: thumbnail, title, views, creator -->
+    <div id="watch-screen" class="screen" style="display: none;">
+      <header class="kai-header">
+        <div class="kai-header-title">Watch</div>
+      </header>
+      <main class="view watch-view">
+        <div class="watch-art">
+          <img id="watch-thumb" alt="" />
+          <span id="watch-duration" class="watch-duration-badge"></span>
+        </div>
+        <div class="watch-meta">
+          <div id="watch-title" class="watch-title"></div>
+          <div id="watch-views" class="watch-views"></div>
+          <div class="kt-creator-row">
+            <img id="watch-avatar" class="kt-creator-avatar" alt="" />
+            <div id="watch-avatar-placeholder" class="kt-creator-avatar kt-thumb-placeholder" hidden></div>
+            <div class="kt-creator-text">
+              <div id="watch-author" class="kt-creator-name"></div>
+              <div id="watch-subs" class="kt-creator-subs"></div>
+            </div>
+            <span id="watch-collabs" class="kt-collabs" hidden></span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Channel Screen: videos of one creator -->
+    <div id="channel-screen" class="screen" style="display: none;">
+      <header class="kai-header">
+        <div class="kai-header-title"><span id="channel-header-title">Channel</span></div>
+      </header>
+      <main class="view">
+        <div id="channel-list" class="kt-list"></div>
+      </main>
+    </div>
+
+    <!-- Player Screen: video/audio stage + progress -->
+    <div id="player-screen" class="screen" style="display: none;">
+      <header class="kai-header">
+        <div class="kai-header-title"><span id="player-header-title">Now Playing</span></div>
+      </header>
+      <main class="view player-view">
+        <div class="player-stage">
+          <video id="player-video" playsinline preload="auto"></video>
+          <audio id="player-audio" preload="auto" hidden></audio>
+          <div id="player-art" class="player-art" hidden>
+            <img id="player-art-img" alt="" />
+          </div>
+        </div>
+        <div class="player-meta">
+          <div id="player-title" class="player-title"></div>
+          <div id="player-channel" class="player-channel"></div>
+          <div id="player-mode-badge" class="player-mode-badge" hidden>Audio</div>
+        </div>
+        <div class="player-time-row">
+          <span id="player-time-elapsed" class="player-time-text">00:00</span>
+          <div class="player-progress">
+            <div id="player-progress-fill" class="player-progress-fill"></div>
+          </div>
+          <span id="player-time-duration" class="player-time-text">00:00</span>
+        </div>
+        <div class="player-hints">
+          <span>&#8592;&#8594; seek</span>
+        </div>
+      </main>
+    </div>
+
+    <!-- Settings Screen: fullscreen pages -->
+    <div id="settings-screen" class="screen" style="display: none;">
+      <header class="kai-header">
+        <div class="kai-header-title"><span id="settings-title">Settings</span></div>
+      </header>
+
+      <div id="settings-page-root" class="view settings-content">
+        <div id="srow-mode" class="kai-list-row" data-nav data-action="mode" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Mode</div>
+            <div class="kai-list-row-secondary" id="sval-mode">Bridge</div>
+          </div>
+          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+        </div>
+        <div id="srow-test" class="kai-list-row" data-nav data-action="test" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Test connection...</div>
+          </div>
+          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+        </div>
+        <div id="srow-quality" class="kai-list-row" data-nav data-action="quality" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Video Quality</div>
+            <div class="kai-list-row-secondary" id="sval-quality">360p</div>
+          </div>
+          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+        </div>
+        <div id="srow-theme" class="kai-list-row" data-nav data-action="theme" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Theme</div>
+            <div class="kai-list-row-secondary" id="sval-theme">Light</div>
+          </div>
+          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+        </div>
+        <div id="srow-accent" class="kai-list-row" data-nav data-action="accent" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Accent Color</div>
+            <div class="kai-list-row-secondary" id="sval-accent">Red</div>
+          </div>
+          <span id="sval-accent-swatch" class="kai-accent-swatch" data-swatch="red" aria-hidden="true"></span>
+          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+        </div>
+      </div>
+
+      <div id="settings-page-mode" class="view settings-content" hidden>
+        <div id="srow-mode-bridge" class="kai-list-row" data-nav data-mode="bridge" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Bridge (Recommended)</div>
+          </div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div id="srow-mode-invidious" class="kai-list-row" data-nav data-mode="invidious" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Invidious</div>
+          </div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div id="srow-endpoints" class="kai-list-row" data-nav data-action="endpoints" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Endpoints</div>
+            <div class="kai-list-row-secondary" id="sval-endpoints">Default</div>
+          </div>
+          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+        </div>
+        <div id="srow-instance" class="kai-list-row kt-input-row" data-nav data-action="input-instance">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Instance</div>
+            <input type="text" id="instance-input" class="setting-input" placeholder="Enter an instance, e.g. invidious.example.com">
+          </div>
+        </div>
+      </div>
+
+      <div id="settings-page-endpoints" class="view settings-content" hidden>
+        <div id="srow-endpoint-default" class="kai-list-row" data-nav data-endpoint="default" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Default (mac.taildfe6c0.ts.net)</div>
+          </div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div id="srow-endpoint-custom" class="kai-list-row" data-nav data-endpoint="custom" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Custom (Advanced)</div>
+          </div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div id="srow-custom-url" class="kai-list-row kt-input-row" data-nav data-action="input-bridge" hidden>
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Custom URL</div>
+            <input type="text" id="bridge-input" class="setting-input" placeholder="https://your-bridge.example.com">
+          </div>
+        </div>
+      </div>
+
+      <div id="settings-page-quality" class="view settings-content" hidden>
+        <div class="kai-list-row" data-nav data-quality="144" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">144p</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-quality="240" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">240p</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-quality="360" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">360p</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-quality="audio" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Audio Only</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+      </div>
+
+      <div id="settings-page-theme" class="view settings-content" hidden>
+        <div class="kai-list-row" data-nav data-theme="light" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Light</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-theme="dark" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Dark</div></div>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+      </div>
+
+      <div id="settings-page-accent" class="view settings-content" hidden>
+        <div class="kai-list-row" data-nav data-accent="red" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Red</div></div>
+          <span class="kai-accent-swatch" data-swatch="red" aria-hidden="true"></span>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-accent="orange" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Orange</div></div>
+          <span class="kai-accent-swatch" data-swatch="orange" aria-hidden="true"></span>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-accent="yellow" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Yellow</div></div>
+          <span class="kai-accent-swatch" data-swatch="yellow" aria-hidden="true"></span>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-accent="green" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Green</div></div>
+          <span class="kai-accent-swatch" data-swatch="green" aria-hidden="true"></span>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-accent="aqua" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Aqua</div></div>
+          <span class="kai-accent-swatch" data-swatch="aqua" aria-hidden="true"></span>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-accent="blue" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Blue</div></div>
+          <span class="kai-accent-swatch" data-swatch="blue" aria-hidden="true"></span>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-accent="purple" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Purple</div></div>
+          <span class="kai-accent-swatch" data-swatch="purple" aria-hidden="true"></span>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-accent="pink" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Pink</div></div>
+          <span class="kai-accent-swatch" data-swatch="pink" aria-hidden="true"></span>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+        <div class="kai-list-row" data-nav data-accent="monochrome" role="button">
+          <div class="kai-list-row-text"><div class="kai-list-row-primary">Monochrome</div></div>
+          <span class="kai-accent-swatch" data-swatch="monochrome" aria-hidden="true"></span>
+          <span class="kai-radio-btn"><span class="kai-radio-dot"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Toast -->
+    <div id="kai-toast" class="kai-toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Native-style KaiOS Modal Dialog -->
+    <div id="kai-dialog-backdrop" class="kai-dialog-backdrop" hidden>
+      <div class="kai-dialog" role="alertdialog" aria-modal="true" aria-labelledby="kai-dialog-title">
+        <div id="kai-dialog-title" class="kai-dialog-title">KaiTube</div>
+        <div class="kai-dialog-body">
+          <div id="kai-dialog-message" class="kai-dialog-primary"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer id="softkey-bar" class="kai-softkey-bar">
+      <div class="kai-softkey-left" id="left"></div>
+      <div class="kai-softkey-center" id="center">SELECT</div>
+      <div class="kai-softkey-right" id="right"></div>
+    </footer>
+  </div>
+
+  <script src="js/storage.js?v=2"></script>
+  <script src="js/instances.js?v=2"></script>
+  <script src="js/invidious-api.js?v=2"></script>
+  <script src="js/softkeys.js?v=2"></script>
+  <script src="js/list-ui.js?v=2"></script>
+  <script src="js/dialog-controller.js?v=2"></script>
+  <script src="js/subscriptions.js?v=2"></script>
+  <script src="js/channel-view.js?v=2"></script>
+  <script src="js/search-view.js?v=2"></script>
+  <script src="js/history-view.js?v=2"></script>
+  <script src="js/watch-view.js?v=2"></script>
+  <script src="js/player.js?v=2"></script>
+  <script src="js/settings-controller.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>

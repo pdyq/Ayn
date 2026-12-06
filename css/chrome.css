@@ -1,0 +1,14 @@
+/* KaiTube — app-specific header and tabs. */
+
+.main-view {
+  background: var(--kai-bg);
+}
+
+#search-field {
+  flex: 0 0 36px;
+  height: 36px;
+}
+
+.kai-tab-bar {
+  flex-shrink: 0;
+}

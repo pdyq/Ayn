@@ -1,0 +1,77 @@
+/* KaiTube — settings pages (kit rows + radio/swatch controls). */
+
+.settings-content {
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--kai-bg);
+  padding-top: 8px;
+  padding-bottom: 8px;
+  scroll-padding-top: 8px;
+  scroll-padding-bottom: 8px;
+}
+
+.settings-content[hidden] {
+  display: none;
+}
+
+/* Rows that contain a text input grow to fit the field. */
+.kt-input-row {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 72px;
+  align-items: stretch;
+  padding: 8px 12px;
+}
+
+.kt-input-row .kai-list-row-text {
+  gap: 4px;
+}
+
+.setting-input {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin-top: 2px;
+  padding: 0 7px;
+  border: 1px solid var(--kai-border);
+  border-radius: 2px;
+  outline: none;
+  background: var(--kai-bg);
+  color: var(--kai-text);
+  font-family: inherit;
+  font-size: var(--kai-font-secondary);
+  font-weight: 400;
+  line-height: 26px;
+  text-overflow: ellipsis;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.setting-input::placeholder {
+  color: var(--kai-text-muted);
+  opacity: 1;
+}
+
+.kai-list-row.is-focused .setting-input {
+  border-color: var(--kai-focus-text);
+}
+
+.setting-input:focus {
+  border-color: var(--kai-accent);
+  box-shadow: inset 0 0 0 1px var(--kai-accent);
+}
+
+/* Keep the radio/swatch controls close to the right edge with the chevron. */
+.kai-list-row .kai-radio-btn {
+  margin-left: auto;
+}
+
+.kai-list-row .kai-accent-swatch {
+  margin-left: auto;
+}
+
+.kai-list-row .kai-accent-swatch + .kai-radio-btn {
+  margin-left: 8px;
+}

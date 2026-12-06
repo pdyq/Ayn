@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024">
+  <rect x="150" y="140"
+        width="724" height="744"
+        rx="110" ry="110"
+        fill="#cc0000" />
+  <polygon points="438,372 438,652 716,512" fill="#ffffff" />
+</svg>
