@@ -1,11 +1,11 @@
 """
 Generate pure flat-2D KaiOS launcher icons for KaiTube.
 
-Motif: the YouTube play button — a wide rounded rectangle with a white play
-triangle — using the same purple pair as the sister KaiSalah/KaiMushaf icons:
-a bright-purple award frame around a darker-purple body. A thin gold pull tab
-with a dark-amber grip bar peeks out under the lower-right edge, matching
-their gold accents.
+Motif: the YouTube play button — a wide rounded rectangle with a dark-purple
+play triangle — using the sister KaiSalah/KaiMushaf purple pair: a
+bright-purple award frame around a white body. A thin gold pull tab with a
+dark-amber grip bar peeks out under the lower-right edge, matching their gold
+accents.
 
 The design follows the KaiOS launcher guide: 56x56 baseline, 112x112 large,
 flat solid fills, no gradients or textures, and artwork kept inside the
@@ -41,8 +41,8 @@ EXPORT_TARGETS: dict[str, int] = {
 
 # Shared with the KaiSalah/KaiMushaf icon set.
 COLOR_FRAME: str = "#6219d6"
-COLOR_BODY: str = "#4a10a8"
-COLOR_PLAY: str = "#ffffff"
+COLOR_BODY: str = "#ffffff"
+COLOR_PLAY: str = "#4a10a8"
 COLOR_ACCENT: str = "#f59e0b"
 COLOR_ACCENT_DARK: str = "#d97706"
 
