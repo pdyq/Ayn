@@ -15,6 +15,7 @@
         main: document.getElementById("main-screen"),
         watch: document.getElementById("watch-screen"),
         channel: document.getElementById("channel-screen"),
+        comments: document.getElementById("comments-screen"),
         player: document.getElementById("player-screen"),
         settings: document.getElementById("settings-screen")
       };
@@ -34,11 +35,13 @@
       this.searchView = new global.KaiTubeSearchView(this);
       this.historyView = new global.KaiTubeHistoryView(this);
       this.watchView = new global.KaiTubeWatchView(this);
+      this.commentsView = new global.KaiTubeCommentsView(this);
       this.player = new global.KaiTubePlayer(this);
       this.settings = new global.KaiTubeSettingsController(this);
 
       this.toastTimer = null;
       this.healthChecked = false;
+      this.channelReturn = "main";
     }
 
     init() {
@@ -107,6 +110,8 @@
         this.watchView.show();
       } else if (screenName === "channel") {
         this.channelView.show();
+      } else if (screenName === "comments") {
+        this.commentsView.show();
       } else if (screenName === "player") {
         this.player.show();
       } else if (screenName === "settings") {
@@ -181,13 +186,27 @@
       this.player.load(details, opts || {});
     }
 
-    openChannelVideos(channel) {
+    openChannelVideos(channel, returnScreen) {
+      this.channelReturn = returnScreen === "watch" ? "watch" : "main";
       this.showScreen("channel");
       this.channelView.open(channel);
     }
 
     closeChannel() {
-      this.showScreen("main");
+      const target = this.channelReturn || "main";
+      this.channelReturn = "main";
+      this.showScreen(target);
+      if (target === "watch") this.watchView.focusTarget(1);
+    }
+
+    openComments(videoId) {
+      this.showScreen("comments");
+      this.commentsView.open(videoId);
+    }
+
+    closeComments() {
+      this.showScreen("watch");
+      this.watchView.focusTarget(2);
     }
 
     openSettings() {
@@ -246,6 +265,8 @@
           event.preventDefault();
           this.openSettings();
         }
+      } else if (this.currentScreen === "comments") {
+        this.commentsView.handleKeyDown(event);
       } else if (this.currentScreen === "player") {
         this.player.handleKeyDown(event);
       } else if (this.currentScreen === "settings") {

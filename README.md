@@ -12,7 +12,8 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 - Video playback through muxed MP4/3GP streams with a quality preference (144p/240p/360p/Audio only; closest available stream is used). Fullscreen landscape playback and an audio-only mode.
 - Followed creators list (newest first) with an edit mode to reorder or unfollow; opening a creator lists their latest videos.
 - Local history with resume positions and a clear action.
-- Watch page with title, views, creator avatar, and subscriber count.
+- Watch page hub: Up/Down moves between the video, the creator, and a Comments entry; OK plays, opens the creator's channel, or opens comments.
+- Read-only comments: top or newest first, paged with "More comments", and long comments expand in place.
 - Theme and accent color options, presented as fullscreen in-app submenus.
 - Default Page setting chooses which tab (Follow, Search, or History) opens on launch.
 - Instance rotation and a custom server override, with a Test connection action in Settings.
@@ -22,7 +23,7 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 
 ## Install
 
-The GitHub release provides an **unsigned** `KaiTube-1.0.2.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
+The GitHub release provides an **unsigned** `KaiTube-1.1.0b.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
 
 This project is not affiliated with KaiOS Technologies, YouTube, Invidious, or any instance operator.
 
@@ -35,11 +36,12 @@ This project is not affiliated with KaiOS Technologies, YouTube, Invidious, or a
 | Main · Search | — | type / run search / open | Settings | clear results (keyword kept); again exits |
 | Main · History | Clear (confirm) | open | Settings | exit |
 | Channel videos | Follow / Unfollow | open | Settings | previous screen |
-| Watch | Follow / Unfollow | play (portrait) | play fullscreen | main |
+| Watch | Follow / Unfollow | play · open channel · open comments | play fullscreen | main |
+| Comments | Top / Newest | expand comment · load more | — | watch |
 | Player | Audio only / Video | play/pause (Replay) | fullscreen (video only) | watch |
 | Settings | Back | select | — | one level up |
 
-D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists; 0–9 jump in lists. In the player, Left/Right seek ±10 s (Up/Down are idle — KaiOS exposes no brightness API).
+D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists and between the three Watch targets; 0–9 jump in lists. In the player, Left/Right seek ±10 s (Up/Down are idle — KaiOS exposes no brightness API).
 
 ## Network and offline behavior
 
@@ -50,11 +52,12 @@ D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists; 0–9 j
 - The app rotates across configured Invidious instances when more than one is available and reports unreachable ones.
 - Follow feeds are cached per channel for one hour, so a stale feed still renders offline.
 - History is stored locally in `localStorage` (last 50 videos).
+- Top-level comments are fetched on demand from the active backend; only the pages you open are transferred, and nothing is stored on the device.
 - Playback URLs may point at the bridge, the instance's proxy, or directly at Google's CDN; all are played as plain media sources.
 
 ## Structure
 
-- `css/` — component styles: shell, chrome, lists, watch/player, settings.
+- `css/` — component styles: shell, chrome, lists, watch/player, comments, settings.
 - `js/` — classic IIFE modules with a central app orchestrator and focused controllers, loaded in dependency order by `index.html`:
   - `js/theme.js` — theme/accent persistence, applied before app boot.
   - `js/storage.js` — settings, follows, and history persistence.
@@ -67,7 +70,8 @@ D-pad: Left/Right switch tabs on the main screen; Up/Down move in lists; 0–9 j
   - `js/channel-view.js` — a creator's latest videos, follow toggle.
   - `js/search-view.js` — search input and paginated results.
   - `js/history-view.js` — local history list and clear action.
-  - `js/watch-view.js` — video detail, creator block, follow toggle, play/fullscreen.
+  - `js/watch-view.js` — video detail hub: video/creator/comments focus, follow toggle, play/fullscreen.
+  - `js/comments-view.js` — paged comments, sort toggle, expand-on-demand.
   - `js/player.js` — video/audio playback, audio-only toggle, fullscreen, seek, history resume.
   - `js/settings-controller.js` — fullscreen settings submenus and apply-on-select.
   - `js/app.js` — app orchestration, screen switching, and key routing.

@@ -1,0 +1,85 @@
+/* KaiTube — comments screen rows. */
+
+.kt-comment-row {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 46px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 1px;
+}
+
+.kt-comment-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kt-comment-author {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--kai-font-tertiary);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--kai-accent-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kt-comment-tag {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--kai-text-muted);
+  text-transform: uppercase;
+}
+
+.kt-comment-meta {
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--kai-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kt-comment-text {
+  margin-top: 2px;
+  font-size: var(--kai-font-secondary);
+  line-height: 1.3;
+  color: var(--kai-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+}
+
+.kt-comment-row.is-expanded .kt-comment-text {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+.kt-comment-row.is-focused {
+  background: var(--kai-focus-bg);
+}
+
+.kt-comment-row.is-focused .kt-comment-author,
+.kt-comment-row.is-focused .kt-comment-meta,
+.kt-comment-row.is-focused .kt-comment-tag,
+.kt-comment-row.is-focused .kt-comment-text {
+  color: var(--kai-focus-text);
+}
+
+.kt-comment-row.is-focused .kt-comment-meta,
+.kt-comment-row.is-focused .kt-comment-tag {
+  opacity: 0.85;
+}

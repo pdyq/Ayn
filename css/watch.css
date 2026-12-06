@@ -2,6 +2,7 @@
 
 .watch-view {
   background: var(--kai-bg);
+  overflow-y: auto;
 }
 
 .watch-art {
@@ -37,12 +38,11 @@
 }
 
 .watch-meta {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
   padding: 8px 10px;
   border-bottom: 1px solid var(--kai-border);
   background: var(--kai-surface);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .watch-title {
@@ -127,6 +127,31 @@
 
 .kt-collabs[hidden] {
   display: none;
+}
+
+/* Watch hub focus targets: video card, creator, comments row. */
+
+.watch-art.is-focused {
+  outline: 3px solid var(--kai-accent);
+  outline-offset: -3px;
+}
+
+.watch-target {
+  border-radius: 2px;
+}
+
+.watch-target.is-focused {
+  background: var(--kai-focus-bg);
+}
+
+.watch-target.is-focused .kt-creator-name,
+.watch-target.is-focused .kt-creator-subs,
+.watch-target.is-focused .kt-collabs {
+  color: var(--kai-focus-text);
+}
+
+.watch-comments-row {
+  flex: 0 0 var(--kai-row-height);
 }
 
 /* Player */

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/chrome.css?v=2" />
   <link rel="stylesheet" href="css/lists.css?v=2" />
   <link rel="stylesheet" href="css/watch.css?v=2" />
+  <link rel="stylesheet" href="css/comments.css?v=2" />
   <link rel="stylesheet" href="css/settings.css?v=2" />
 </head>
 <body data-theme="light" data-accent="red">
@@ -46,14 +47,14 @@
         <div class="kai-header-title">Watch</div>
       </header>
       <main class="view watch-view">
-        <div class="watch-art">
+        <div id="watch-video-target" class="watch-art">
           <img id="watch-thumb" alt="" />
           <span id="watch-duration" class="watch-duration-badge"></span>
         </div>
         <div class="watch-meta">
           <div id="watch-title" class="watch-title"></div>
           <div id="watch-views" class="watch-views"></div>
-          <div class="kt-creator-row">
+          <div id="watch-channel-target" class="kt-creator-row watch-target">
             <img id="watch-avatar" class="kt-creator-avatar" alt="" />
             <div id="watch-avatar-placeholder" class="kt-creator-avatar kt-thumb-placeholder" hidden></div>
             <div class="kt-creator-text">
@@ -62,6 +63,12 @@
             </div>
             <span id="watch-collabs" class="kt-collabs" hidden></span>
           </div>
+        </div>
+        <div id="watch-comments-row" class="kai-list-row watch-comments-row" role="button">
+          <div class="kai-list-row-text">
+            <div class="kai-list-row-primary">Comments</div>
+          </div>
+          <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
         </div>
       </main>
     </div>
@@ -73,6 +80,16 @@
       </header>
       <main class="view">
         <div id="channel-list" class="kt-list"></div>
+      </main>
+    </div>
+
+    <!-- Comments Screen: paged comments for the watched video -->
+    <div id="comments-screen" class="screen" style="display: none;">
+      <header class="kai-header">
+        <div class="kai-header-title"><span id="comments-header-title">Comments</span></div>
+      </header>
+      <main class="view">
+        <div id="comments-list" class="kt-list"></div>
       </main>
     </div>
 
@@ -337,6 +354,7 @@
   <script src="js/search-view.js?v=2"></script>
   <script src="js/history-view.js?v=2"></script>
   <script src="js/watch-view.js?v=2"></script>
+  <script src="js/comments-view.js?v=2"></script>
   <script src="js/player.js?v=2"></script>
   <script src="js/settings-controller.js?v=2"></script>
   <script src="js/app.js?v=2"></script>

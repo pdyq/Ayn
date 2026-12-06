@@ -16,12 +16,16 @@
       this.elAuthor = document.getElementById("watch-author");
       this.elSubs = document.getElementById("watch-subs");
       this.elCollabs = document.getElementById("watch-collabs");
+      this.elVideoTarget = document.getElementById("watch-video-target");
+      this.elChannelTarget = document.getElementById("watch-channel-target");
+      this.elCommentsRow = document.getElementById("watch-comments-row");
 
       this.videoId = "";
       this.details = null;
       this.loading = false;
       this.resumeSec = 0;
       this.abortController = null;
+      this.focusIndex = 0;
     }
 
     abortPending() {
@@ -42,6 +46,7 @@
       this.details = null;
       this.loading = Boolean(this.videoId);
       this.resumeSec = Math.max(0, Number(opts.resumeSec) || 0);
+      this.focusIndex = 0;
 
       const hintTitle = hint && hint.title ? hint.title : "";
       this.renderLoading(hintTitle);
@@ -82,6 +87,7 @@
       } else if (this.details) {
         this.render();
       }
+      this.applyFocus();
       this.updateSoftkeys();
     }
 
@@ -146,6 +152,65 @@
       if (this.elAuthor) this.elAuthor.textContent = details.author || "";
       if (this.elSubs) this.elSubs.textContent = details.subCountText || "";
       if (this.elCollabs) this.elCollabs.hidden = true;
+      this.applyFocus();
+    }
+
+    applyFocus() {
+      const targets = [
+        this.elVideoTarget,
+        this.elChannelTarget,
+        this.elCommentsRow
+      ];
+      targets.forEach((target, index) => {
+        if (target) {
+          target.classList.toggle("is-focused", index === this.focusIndex);
+        }
+      });
+      const active = targets[this.focusIndex];
+      if (active && typeof active.scrollIntoView === "function") {
+        active.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    moveFocus(delta) {
+      this.focusIndex = (this.focusIndex + delta + 3) % 3;
+      this.applyFocus();
+      this.updateSoftkeys();
+    }
+
+    focusTarget(index) {
+      this.focusIndex = Math.max(0, Math.min(2, Number(index) || 0));
+      this.applyFocus();
+      this.updateSoftkeys();
+    }
+
+    openChannel() {
+      const details = this.details;
+      if (!details) return;
+      if (!details.authorId) {
+        this.app.showToast("Channel id is unavailable for this video.");
+        return;
+      }
+      this.app.openChannelVideos(
+        {
+          channelId: details.authorId,
+          name: details.author,
+          thumb: details.authorThumb || ""
+        },
+        "watch"
+      );
+    }
+
+    activate() {
+      if (this.focusIndex === 1) {
+        this.openChannel();
+      } else if (this.focusIndex === 2) {
+        if (this.details && this.details.videoId) {
+          this.app.openComments(this.details.videoId);
+        }
+      } else {
+        this.play({ fullscreen: false });
+      }
     }
 
     // Some responses only carry the author name; resolve the avatar and
@@ -214,13 +279,20 @@
         return;
       }
       const left = this.isFollowing() ? "Unfollow" : "Follow";
-      this.app.softkeys.set(left, "Play", "Fullscreen");
+      const center = this.focusIndex === 0 ? "Play" : "Open";
+      this.app.softkeys.set(left, center, "Fullscreen");
     }
 
     handleKeyDown(event) {
-      if (event.key === "Enter") {
+      if (event.key === "ArrowUp") {
         event.preventDefault();
-        this.play({ fullscreen: false });
+        this.moveFocus(-1);
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        this.moveFocus(1);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        this.activate();
       } else if (event.key === "SoftLeft") {
         event.preventDefault();
         this.toggleFollow();

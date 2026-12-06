@@ -232,6 +232,36 @@
       .filter(Boolean);
   }
 
+  function normalizeComment(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const author = String(raw.author || "").trim();
+    const content = String(raw.content || "").trim();
+    if (!author && !content) return null;
+    return {
+      commentId: String(raw.commentId || ""),
+      author,
+      authorId: String(raw.authorId || ""),
+      content,
+      publishedText: String(raw.publishedText || "") || ageText(raw.published),
+      likeCount: Math.max(0, Number(raw.likeCount) || 0),
+      isPinned: Boolean(raw.isPinned),
+      isOwner: Boolean(raw.authorIsChannelOwner),
+      replyCount: Math.max(0, Number(raw.replyCount) || 0)
+    };
+  }
+
+  function normalizeComments(json) {
+    const obj = json && typeof json === "object" ? json : {};
+    const comments = (Array.isArray(obj.comments) ? obj.comments : [])
+      .map(normalizeComment)
+      .filter(Boolean);
+    return {
+      commentCount: Math.max(0, Number(obj.commentCount) || 0),
+      comments,
+      continuation: String(obj.continuation || "")
+    };
+  }
+
   function classifyStatus(status) {
     if (status === 404) {
       return new KaiTubeApiError("NotFound", "This item could not be found.", "");
@@ -330,10 +360,14 @@
     }
   }
 
-  async function request(path, params, callerSignal) {
+  async function request(path, params, callerSignal, options) {
     const instances = global.KaiTubeInstances;
     const bridge = instances.getBridgeBase();
-    const bases = instances.getOrderedBases();
+    // Continuation tokens are only valid on the backend that issued them, so
+    // comment paging pins to that base and never falls back mid-list.
+    const pinnedBase =
+      options && options.base ? String(options.base).trim() : "";
+    const bases = pinnedBase ? [pinnedBase] : instances.getOrderedBases();
     let lastError = null;
     let triedAny = false;
 
@@ -379,6 +413,17 @@
         "NoInstances",
         "No video servers are configured. Check Settings.",
         ""
+      );
+    }
+
+    if (pinnedBase) {
+      throw (
+        lastError ||
+        new KaiTubeApiError(
+          "InstanceDown",
+          "This server could not be reached.",
+          pinnedBase
+        )
       );
     }
 
@@ -520,6 +565,26 @@
       }
 
       throw lastError || new KaiTubeApiError("NotFound", "No videos found.", "");
+    },
+
+    async getComments(videoId, options, signal) {
+      const id = String(videoId || "").trim();
+      const opts = options || {};
+      if (!id) {
+        return { commentCount: 0, comments: [], continuation: "", base: "" };
+      }
+      const params = { sort_by: opts.sort === "new" ? "new" : "top" };
+      if (opts.continuation) params.continuation = String(opts.continuation);
+      const pinned = String(opts.base || "").trim();
+      const { json, base } = await request(
+        `/api/v1/comments/${encodeURIComponent(id)}`,
+        params,
+        signal,
+        pinned ? { base: pinned } : null
+      );
+      const result = normalizeComments(json);
+      result.base = base;
+      return result;
     }
   };
 

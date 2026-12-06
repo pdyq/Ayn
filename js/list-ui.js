@@ -94,6 +94,37 @@
     return el("div", "kai-empty-message", text);
   }
 
+  function buildCommentRow(comment, options) {
+    const opts = options || {};
+    const row = el("div", "kai-list-row kt-comment-row");
+    row.setAttribute("role", "button");
+    if (comment.commentId) row.dataset.commentId = comment.commentId;
+
+    const head = el("div", "kt-comment-head");
+    head.appendChild(el("span", "kt-comment-author", comment.author || "Comment"));
+    if (comment.isPinned) {
+      head.appendChild(el("span", "kt-comment-tag", "Pinned"));
+    } else if (comment.isOwner) {
+      head.appendChild(el("span", "kt-comment-tag", "Creator"));
+    }
+    row.appendChild(head);
+
+    const metaParts = [];
+    if (comment.publishedText) metaParts.push(comment.publishedText);
+    if (comment.likeCount > 0) {
+      metaParts.push(
+        `${global.KaiTubeApi.formatCount(comment.likeCount)} likes`
+      );
+    }
+    if (metaParts.length > 0) {
+      row.appendChild(el("div", "kt-comment-meta", metaParts.join(" \u2022 ")));
+    }
+
+    row.appendChild(el("div", "kt-comment-text", comment.content || ""));
+    if (opts.expanded) row.classList.add("is-expanded");
+    return row;
+  }
+
   function buildMoreRow(label) {
     const row = el("div", "kai-list-row kt-more-row");
     row.setAttribute("role", "button");
@@ -132,6 +163,7 @@
     buildVideoRow,
     buildChannelRow,
     buildMessageRow,
+    buildCommentRow,
     buildMoreRow,
     clearList,
     applyFocus,
