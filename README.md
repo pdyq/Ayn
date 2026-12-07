@@ -1,6 +1,6 @@
 # Ayn
 
-<img src="icons/icon-1024.png" width="128" height="128" alt="Ayn logo">
+<img src="icons/Ayn.svg" width="128" height="128" alt="Ayn logo">
 
 A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, and pick up where you left off, through an optional self-hosted bridge or a public Invidious instance, with no account.
 
@@ -36,7 +36,7 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 
 ## Install
 
-The GitHub release provides an **unsigned** `Ayn-1.3.0.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
+The GitHub release provides an **unsigned** `Ayn-1.3.1.zip`. KaiOS requires the package to be signed before installation; use your own KaiOS 3.1 signing/sideload tooling. No official signed package is published, and the repository's local development signature is not included.
 
 This project is not affiliated with KaiOS Technologies, YouTube, Invidious, or any instance operator.
 
@@ -88,7 +88,7 @@ D-pad: Left/Right switch tabs on the main screen and page between the Watch Play
   - `js/player.js`: video/audio playback, audio-only toggle, fullscreen, seek, speed, history resume.
   - `js/settings-controller.js`: fullscreen settings submenus and apply-on-select.
   - `js/app.js`: app orchestration, screen switching, and key routing.
-- `icons/`: generated KaiOS launcher assets.
+- `icons/`: the SVG master plus generated KaiOS launcher and store PNGs.
 - `scripts/`: flat-2D icon generator.
 - `bridge/`: the bridge backend, a pinned submodule of [`pdyq/ayn-bridge`](https://github.com/pdyq/ayn-bridge) (not packaged into the app). See its README for the deploy guide.
 - `vendor/kaios-ui/`: pinned `pdyq-kaios-ui` v1.1.3 submodule.
@@ -109,13 +109,13 @@ Packaging and signing scripts are kept under `local/`; the release ZIP is the su
 
 ## Design assets
 
-Launcher icons are generated from the master art in `icons/logo.png`:
+Launcher icons are generated from the SVG master art in `icons/Ayn.svg`:
 
 ```sh
 python3 scripts/generate_icons.py
 ```
 
-Outputs `icons/icon-56.png`, `icons/icon-112.png`, and `icons/icon-1024.png`. The 56×56 and 112×112 sizes follow the KaiOS launcher icon guide: flat 2D, solid fills, no gradients or textures, artwork inside the launcher safe area. Only Pillow is required. See [`scripts/README.md`](scripts/README.md).
+Outputs `icons/icon-56.png`, `icons/icon-112.png`, and `icons/icon-1024.png`. Only the 56×56 and 112×112 sizes are bundled in the app package; the 1024×1024 size exists for the store listing and larger placements. The 56×56 and 112×112 sizes follow the KaiOS launcher icon guide: flat 2D, solid fills, no gradients or textures, artwork inside the launcher safe area. The script needs Pillow plus one SVG rasterizer (cairosvg, Chrome/Chromium, rsvg-convert, or Inkscape). See [`scripts/README.md`](scripts/README.md).
 
 ## Credits and license
 
