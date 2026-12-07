@@ -12,8 +12,12 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
     <td align="center"><img src="docs/screenshots/watch.png" width="240" alt="Watch view for a recitation video" /><br /><sub>Watch</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/screenshots/comments.png" width="240" alt="Comments page for a recitation video" /><br /><sub>Comments</sub></td>
     <td align="center"><img src="docs/screenshots/follow.png" width="240" alt="Followed channels" /><br /><sub>Follow</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/screenshots/history.png" width="240" alt="Watch history" /><br /><sub>History</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="240" alt="Settings menu" /><br /><sub>Settings</sub></td>
   </tr>
 </table>
 
