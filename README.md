@@ -6,6 +6,17 @@ A minimal YouTube client for KaiOS 3.1: search, watch, listen, follow channels, 
 
 > **Ethical disclosure:** Ayn is completely vibe-coded with AI assistance. Review the source, behavior, and third-party licensing before relying on it for production use.
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/search.png" width="240" alt="Search results for Yasser Ad-Dawsary" /><br /><sub>Search</sub></td>
+    <td align="center"><img src="docs/screenshots/watch.png" width="240" alt="Watch view for a recitation video" /><br /><sub>Watch</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/follow.png" width="240" alt="Followed channels" /><br /><sub>Follow</sub></td>
+    <td align="center"><img src="docs/screenshots/history.png" width="240" alt="Watch history" /><br /><sub>History</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - Search keeps a bar on the Search tab that shows the current query; OK opens a fullscreen search page with the text box focused, a decorative separator, and the last 10 searches below it. Running a search returns to the tab, which keeps the bar and lists the paginated results; the All/Videos/Channels filter cycles with SoftLeft only while typing.
